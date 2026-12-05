@@ -53,7 +53,9 @@ const exempt = {
     "frame on a page (use spacing or border-t / border-b)",
   ],
   // The agent docs are prose: "rounded" there is a word, not a class.
-  "lib/agent-docs.ts": ["radius (use rounded-control, rounded-inner or rounded-full)"],
+  "lib/agent-docs.ts": [
+    "radius (use rounded-control, rounded-inner or rounded-full)",
+  ],
 };
 
 const palette =
