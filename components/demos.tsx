@@ -46,6 +46,7 @@ import type { System } from "@/registry/zyx/lib/star-chart";
 import { LEAVE_EVENT } from "@/registry/zyx/components/page-decode";
 import { Rows } from "@/registry/zyx/components/rows";
 import { SectionTitle } from "@/registry/zyx/components/section-title";
+import { SignInButton } from "@/registry/zyx/components/sign-in-button";
 import { StarField } from "@/registry/zyx/components/star-field";
 import { AsciiDemo, GlyphChartDemo } from "./glyph-demos";
 import { TvStatic } from "@/registry/zyx/components/tv";
@@ -768,6 +769,13 @@ const DEMOS: Record<string, React.ReactNode> = {
   ),
   "empty-state": <EmptyStateDemo />,
   "section-title": <SectionTitle title="Components" />,
+  "sign-in-button": (
+    <div className="flex flex-col items-center gap-3">
+      <SignInButton provider="zyx" />
+      <SignInButton provider="apple" />
+      <SignInButton provider="google" />
+    </div>
+  ),
   tv: (
     <div>
       <TvStatic />
