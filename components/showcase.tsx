@@ -48,11 +48,7 @@ export function Showcase({
 }) {
   return (
     <div className="flex flex-col gap-32">
-      <Group
-        id="start"
-        title="Get started"
-        row={FIRST_ROW}
-      >
+      <Group id="start" title="Get started" row={FIRST_ROW}>
         <CopyCommand
           command={initCommand}
           className={cn(
