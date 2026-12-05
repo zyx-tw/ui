@@ -62,7 +62,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/consumer" && cd "$RUNNER_TEMP/consumer"
           bunx shadcn@latest init http://localhost:8099/r/base.json -t next -n app --no-monorepo -y
           cd app
-          grep -q '"@zyx1121": "https://ui.zyx.tw/r/{name}.json"' components.json
+          grep -q '"@zyx": "https://ui.zyx.tw/r/{name}.json"' components.json
           grep -q -- '--text-\*: initial' app/globals.css
           grep -q -- '--text-caption: 0.875rem' app/globals.css
           ! grep -q '@import url' app/globals.css
