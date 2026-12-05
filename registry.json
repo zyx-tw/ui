@@ -1010,6 +1010,34 @@
       ]
     },
     {
+      "name": "sign-in-button",
+      "type": "registry:component",
+      "title": "Sign In Button",
+      "description": "A sign-in choice for zyx, Apple or Google: the provider's logo and \"Sign in with <Provider>\" centred together, 240 px wide so a stack lines up.",
+      "author": "zyx1121 (https://github.com/zyx1121)",
+      "categories": ["control", "auth"],
+      "docs": "Use when: A sign-in page that offers more than one way in: stack one button per provider.\nNot for: A site whose only way in is zyx; send the browser straight to auth.zyx.tw instead.\nGuide: https://ui.zyx.tw/sign-in-button.md",
+      "meta": {
+        "useWhen": "A sign-in page that offers more than one way in: stack one button per provider.",
+        "notFor": "A site whose only way in is zyx; send the browser straight to auth.zyx.tw instead.",
+        "related": ["button"]
+      },
+      "registryDependencies": [
+        "https://ui.zyx.tw/r/utils.json",
+        "https://ui.zyx.tw/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/zyx/components/sign-in-button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/zyx/components/zyx-mark.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "status-page",
       "type": "registry:block",
       "title": "Status Page",
