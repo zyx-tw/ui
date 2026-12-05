@@ -1,22 +1,14 @@
-// Everything visual must come from the base tokens (apps/ui/DESIGN.md). This
+// Everything visual must come from the base tokens (DESIGN.md). This
 // rejects the ways around them: sizes outside text-display / title / body /
 // caption, any radius (everything is square), removed color tokens, Tailwind
 // palette colors, color literals, inline styles, raw font sizes, arbitrary
-// values and stray durations. Page code (outside packages/ui's components)
+// values and stray durations. Page code (outside registry/zyx/components)
 // also may not draw layer-2 surfaces.
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
-const scanned = [
-  "apps/1909",
-  "apps/3d",
-  "apps/good",
-  "apps/time",
-  "apps/ui",
-  "apps/web",
-  "packages/ui/src",
-];
+const scanned = ["app", "components", "lib", "registry/zyx"];
 const skippedDirs = new Set([
   "node_modules",
   ".next",
@@ -33,44 +25,35 @@ const exempt = {
   "registry/zyx/styles/globals.css": "all",
   // Open Graph images render through Satori, which takes inline styles and
   // literal colors, not Tailwind classes or CSS variables.
-  "packages/ui/src/components/og-image.tsx": "all",
-  "apps/ui/app/opengraph-image.tsx": "all",
+  "registry/zyx/components/og-image.tsx": "all",
+  "app/opengraph-image.tsx": "all",
   // The GitHub contribution grid is data: one character per day, laid out by
   // inline grid columns and set at the size that makes a week one column.
-  "packages/ui/src/components/status.tsx": [
+  "registry/zyx/components/status.tsx": [
     "inline style",
     "arbitrary value",
     "raw font size",
   ],
-  // The 3D stage's background comes from the exported scene, at runtime.
-  "apps/web/app/page.tsx": ["inline style"],
-  "apps/web/app/layout.tsx": ["inline style"],
-  "apps/3d/components/editor-loader.tsx": ["color literal", "arbitrary value"],
-  // The works window draws each screenshot as characters in the
-  // screenshot's own colors.
-  "apps/web/lib/ascii-preview.ts": ["color literal"],
-  // The home mark's weekday colors are content: the mark is a picture.
-  "apps/web/components/home-mark.tsx": ["color literal"],
-  // The Works backdrop is content: ASCII koi in their own colors, drawn on
-  // a canvas.
-  "apps/web/lib/pond/renderer.ts": ["color literal"],
-  // The device room is content: pixel pictures set where the page places
-  // them, links in the colors of the blocks they stand for, and labels drawn
-  // in an SVG sized in pixels.
-  "apps/web/components/device-room.tsx": [
-    "inline style",
-    "color literal",
-    "raw font size",
-  ],
-  "apps/web/lib/room.ts": ["color literal"],
   // ASCII redraws a picture in its own colors on a canvas, and its shader
   // and gradients take color values at runtime.
-  "packages/ui/src/components/ascii.tsx": ["color literal", "inline style"],
+  "registry/zyx/components/ascii.tsx": ["color literal", "inline style"],
   // Glyph charts color each cell by its value (color-mix of the data hues)
   // and measure a cell with an off-screen probe.
-  "packages/ui/src/components/glyph-chart.tsx": ["inline style"],
-  // The map is content: a cockpit display in the color of its phosphor.
-  "apps/web/lib/map-palette.ts": ["color literal"],
+  "registry/zyx/components/glyph-chart.tsx": ["inline style"],
+  // Brand marks keep their owners' colors and optical sizes: Google's G is
+  // four fixed colors, and each mark is sized by eye to match the others.
+  "registry/zyx/components/sign-in-button.tsx": [
+    "arbitrary value",
+    "color literal",
+  ],
+  // The corner tip opens a floating menu, a layer-2 surface like a popover,
+  // so it takes the window shadow and edge the ui/ overlays use.
+  "registry/zyx/components/corner-tip.tsx": [
+    "shadow on a page",
+    "frame on a page (use spacing or border-t / border-b)",
+  ],
+  // The agent docs are prose: "rounded" there is a word, not a class.
+  "lib/agent-docs.ts": ["radius (use rounded-control, rounded-inner or rounded-full)"],
 };
 
 const palette =
@@ -85,10 +68,12 @@ const classRules = [
   },
   // Arbitrary values such as rounded-[10px]; arbitrary variants such as
   // data-[state=open]: or group-data-[state=open]/name: end in ":" or "/"
-  // and stay allowed.
+  // and stay allowed. transition-[...] only names which properties animate
+  // (the timing still comes from duration-state / duration-overlay), so it
+  // stays allowed too.
   {
     name: "arbitrary value",
-    regex: /(?<![\w-])-?[a-z][\w-]*-\[[^\]\s]+\](?![:/\]])/g,
+    regex: /(?<![\w-])-?(?!transition-\[)[a-z][\w-]*-\[[^\]\s]+\](?![:/\]])/g,
   },
   // One corner radius (DESIGN.md, Corners): control on every box, inner for
   // a row inside a window (control less the window's 4px padding) and the
@@ -141,7 +126,7 @@ const pageRules = [
   },
 ];
 
-const componentRoot = "packages/ui/src/components/ui/";
+const componentRoot = "registry/zyx/components/ui/";
 
 async function* files(dir) {
   const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
