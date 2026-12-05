@@ -15,7 +15,7 @@ Every component is our own rewrite that keeps only the variants the zyx.tw apps 
 
 ## Use it
 
-Init a project from the base. It writes the tokens, adds the fonts and registers the `@zyx1121` registry:
+Init a project from the base. It writes the tokens, adds the fonts and registers the `@zyx` registry:
 
 ```bash
 bunx shadcn@latest init https://ui.zyx.tw/r/base.json
@@ -24,8 +24,8 @@ bunx shadcn@latest init https://ui.zyx.tw/r/base.json
 Then add components by name. Init installs a stock button; overwrite it with ours:
 
 ```bash
-bunx shadcn@latest add @zyx1121/button -o
-bunx shadcn@latest add @zyx1121/dialog @zyx1121/select
+bunx shadcn@latest add @zyx/button -o
+bunx shadcn@latest add @zyx/dialog @zyx/select
 ```
 
 ## For agents

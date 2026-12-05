@@ -67,9 +67,7 @@ export const TASK_COMMAND =
   "bunx shadcn@latest create -t next -n <name> https://ui.zyx.tw/r/base.json https://ui.zyx.tw/r/task.json";
 
 export function installCommand(name: string) {
-  return name === "task"
-    ? TASK_COMMAND
-    : `bunx shadcn@latest add @zyx1121/${name}`;
+  return name === "task" ? TASK_COMMAND : `bunx shadcn@latest add @zyx/${name}`;
 }
 
 /** Each page's title by name, for the breadcrumb in the header. */

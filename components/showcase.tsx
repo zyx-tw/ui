@@ -51,7 +51,7 @@ export function Showcase({
       <Group
         id="start"
         title="Get started"
-        description="Init a project on the base: tokens, fonts and the @zyx1121 registry in one step."
+        description="Init a project on the base: tokens, fonts and the @zyx registry in one step."
         row={FIRST_ROW}
       >
         <CopyCommand
