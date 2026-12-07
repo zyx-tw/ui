@@ -260,6 +260,21 @@ function Markdown({ md }: { md: string }) {
               {...props}
             />
           ),
+          // Pictures go in an `images` block, where the page allows their
+          // source. A Markdown image never loads: it is a link to open.
+          img: ({ src, alt }) =>
+            typeof src === "string" && src.startsWith("https://") ? (
+              <a
+                className="terminal-link underline"
+                href={src}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {alt || src}
+              </a>
+            ) : (
+              <span>{alt}</span>
+            ),
           table: (props) => <Table {...props} />,
           thead: (props) => <TableHeader {...props} />,
           tbody: (props) => <TableBody {...props} />,
