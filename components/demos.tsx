@@ -44,11 +44,12 @@ import { Scrolly } from "@/registry/zyx/components/scrolly";
 import { StarMap } from "@/registry/zyx/components/star-map";
 import type { System } from "@/registry/zyx/lib/star-chart";
 import { LEAVE_EVENT } from "@/registry/zyx/components/page-decode";
+import { PageBlocks } from "@/registry/zyx/components/page-blocks";
+import replyTree from "@/registry/zyx/page/examples/reply.json";
 import { Rows } from "@/registry/zyx/components/rows";
 import { SectionTitle } from "@/registry/zyx/components/section-title";
 import { SignInButton } from "@/registry/zyx/components/sign-in-button";
 import { StarField } from "@/registry/zyx/components/star-field";
-import { AsciiDemo, GlyphChartDemo } from "./glyph-demos";
 import { TvStatic } from "@/registry/zyx/components/tv";
 import {
   Command as ShellCommand,
@@ -174,6 +175,8 @@ import { Toolbar } from "@/registry/zyx/components/ui/toolbar";
 import { Progress } from "@/registry/zyx/components/ui/progress";
 import { Spinner } from "@/registry/zyx/components/ui/spinner";
 import { rowDelay } from "@/registry/zyx/lib/layout";
+
+import { AsciiDemo, GlyphChartDemo } from "./glyph-demos";
 
 const PROJECTS = ["Plump", "Time", "Link", "Carrel", "Peck"];
 
@@ -932,6 +935,7 @@ const DEMOS: Record<string, React.ReactNode> = {
     <NoteMap system={DEMO_SYSTEMS[0]!} current="loop" systemHref="#basics" />
   ),
   hero: <Hero title={<HeroTitle text="Devices" />} subtitle="devices 6" />,
+  "page-blocks": <PageBlocks blocks={replyTree.blocks} />,
   rows: (
     <Rows
       rows={[

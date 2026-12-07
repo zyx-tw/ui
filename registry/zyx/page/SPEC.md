@@ -91,6 +91,7 @@ A converter never fails on a body. Renderers draw whatever comes out.
 - On a page, `src` and `image` are a file stored with the page (`[a-z0-9-]+\.(png|jpg|jpeg|webp|gif|svg)`) or an `https://dev.zyx.tw/` URL.
 - In a chat reply, only `https://dev.zyx.tw/` URLs.
 - A renderer draws any other value as its `alt` text, or nothing.
+- An image in a `text` block's Markdown never loads. It is drawn as a link to its URL.
 
 ### Icons
 
