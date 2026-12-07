@@ -576,7 +576,7 @@ function Options({
   return (
     <div
       data-slot="page-options"
-      className="-mx-(--gutter) flex snap-x snap-mandatory gap-6 overflow-x-auto px-(--gutter) sm:mx-0 sm:grid sm:auto-cols-fr sm:grid-flow-col sm:overflow-visible sm:px-0"
+      className="-mx-(--gutter) flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-px-(--gutter) px-(--gutter) sm:mx-0 sm:grid sm:auto-cols-fr sm:grid-flow-col sm:overflow-visible sm:px-0"
     >
       {options.map((option, i) => {
         let name: string
