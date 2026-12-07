@@ -1,0 +1,7 @@
+{
+  "v": 1,
+  "layout": "canvas",
+  "title": "Gaussian splat viewer",
+  "blocks": [],
+  "src": "viewer.html"
+}

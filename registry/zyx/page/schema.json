@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ui.zyx.tw/page/v1/schema.json",
+  "title": "Page tree v1",
+  "description": "What a converter makes from a page's Markdown source or a chat reply. See SPEC.md.",
+  "type": "object",
+  "required": ["v", "blocks"],
+  "properties": {
+    "v": { "const": 1 },
+    "layout": {
+      "enum": ["article", "compare", "table", "deck", "canvas", "blank"]
+    },
+    "title": { "type": "string" },
+    "deck": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "src": { "type": "string", "pattern": "^[a-z0-9-]+\\.html$" },
+    "blocks": { "type": "array", "items": { "$ref": "#/$defs/block" } }
+  },
+  "allOf": [
+    {
+      "if": { "required": ["layout"] },
+      "then": { "required": ["title"] }
+    },
+    {
+      "if": {
+        "required": ["layout"],
+        "properties": { "layout": { "const": "deck" } }
+      },
+      "then": { "required": ["deck"] }
+    },
+    {
+      "if": {
+        "required": ["layout"],
+        "properties": { "layout": { "enum": ["canvas", "blank"] } }
+      },
+      "then": {
+        "required": ["src"],
+        "properties": { "blocks": { "maxItems": 0 } }
+      }
+    }
+  ],
+  "$defs": {
+    "block": {
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "type": "string" } },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "text" } } },
+          "then": { "$ref": "#/$defs/text" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "images" } } },
+          "then": { "$ref": "#/$defs/images" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "table" } } },
+          "then": { "$ref": "#/$defs/table" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "card" } } },
+          "then": { "$ref": "#/$defs/card" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "stats" } } },
+          "then": { "$ref": "#/$defs/stats" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "link" } } },
+          "then": { "$ref": "#/$defs/link" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "sources" } } },
+          "then": { "$ref": "#/$defs/sources" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "option" } } },
+          "then": { "$ref": "#/$defs/option" }
+        }
+      ]
+    },
+    "url": { "type": "string", "pattern": "^https://" },
+    "picture": { "type": "string", "minLength": 1 },
+    "icon": {
+      "enum": [
+        "sun",
+        "cloud",
+        "rain",
+        "wind",
+        "check",
+        "cross",
+        "alert",
+        "clock",
+        "key",
+        "link",
+        "file",
+        "cart",
+        "package",
+        "chart"
+      ]
+    },
+    "text": {
+      "required": ["md"],
+      "properties": { "md": { "type": "string" } }
+    },
+    "images": {
+      "required": ["items"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["src"],
+            "properties": {
+              "src": { "$ref": "#/$defs/picture" },
+              "alt": { "type": "string" },
+              "caption": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "table": {
+      "required": ["columns", "rows"],
+      "properties": {
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "type": ["string", "number"] }
+          }
+        },
+        "caption": { "type": "string" }
+      }
+    },
+    "card": {
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "value": { "type": "string" },
+        "image": { "$ref": "#/$defs/picture" },
+        "icon": { "$ref": "#/$defs/icon" },
+        "href": { "$ref": "#/$defs/url" }
+      }
+    },
+    "stats": {
+      "required": ["items"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["label", "value"],
+            "properties": {
+              "label": { "type": "string" },
+              "value": { "type": "string" },
+              "icon": { "$ref": "#/$defs/icon" },
+              "level": { "enum": ["low", "mid", "high"] },
+              "progress": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "link": {
+      "required": ["url"],
+      "properties": {
+        "url": { "$ref": "#/$defs/url" },
+        "title": { "type": "string" },
+        "site": { "type": "string" }
+      }
+    },
+    "sources": {
+      "required": ["items"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["label"],
+            "properties": {
+              "label": { "type": "string" },
+              "url": { "$ref": "#/$defs/url" }
+            }
+          }
+        }
+      }
+    },
+    "option": {
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "image": { "$ref": "#/$defs/picture" },
+        "summary": { "type": "string" },
+        "points": { "type": "array", "items": { "type": "string" } },
+        "pick": { "type": "boolean" }
+      }
+    }
+  }
+}

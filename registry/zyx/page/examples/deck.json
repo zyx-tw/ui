@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "layout": "deck",
+  "title": "Carrel, December update",
+  "blocks": [
+    {
+      "type": "text",
+      "md": "Press the right arrow for the next stop."
+    }
+  ],
+  "deck": "carrel"
+}

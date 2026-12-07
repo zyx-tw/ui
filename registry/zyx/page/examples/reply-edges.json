@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "blocks": [
+    {
+      "type": "text",
+      "md": "Each case below is something a renderer must survive."
+    },
+    {
+      "type": "timeline",
+      "items": ["a block type no renderer knows yet"]
+    },
+    {
+      "type": "text",
+      "md": "```json\n{\"type\": \"table\", \"columns\": [\"broken\"\n```"
+    },
+    {
+      "type": "text",
+      "md": "```json\n[\"an array, not a block\"]\n```"
+    },
+    {
+      "type": "text",
+      "md": "A kilo fence inside a Markdown example stays text:\n\n````md\n```kilo\n{\"type\": \"card\", \"title\": \"not a block\"}\n```\n````"
+    },
+    {
+      "type": "card",
+      "title": "An unclosed fence runs to the end"
+    }
+  ]
+}

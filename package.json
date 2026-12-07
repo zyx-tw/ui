@@ -13,6 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
+    "test:page": "cd registry/zyx/page && bun test",
     "test:agent": "cd registry/zyx/agent && bun test model seal tools telemetry public-fetch.bun && tsx --test public-fetch.test.ts",
     "theme:check": "node scripts/check-theme.mjs",
     "tokens:check": "node scripts/check-tokens.mjs"
@@ -54,6 +55,7 @@
     "@opentelemetry/resources": "^2.11.0",
     "@opentelemetry/sdk-trace-base": "^2.11.0",
     "ai": "^7.0.127",
+    "ajv": "^8.17.1",
     "undici": "^8.11.2",
     "zod": "^4.6.5",
     "@types/bun": "^1.4.2",
