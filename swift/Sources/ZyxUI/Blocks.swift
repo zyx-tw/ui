@@ -58,18 +58,33 @@ struct PageImage: View {
     let src: String
     let alt: String?
     var corner = Corner.picture
+    /// Width over height of the frame the picture fills and is cut to.
+    var ratio: CGFloat = 4 / 3
     @Environment(\.pageAddress) private var address
 
     var body: some View {
         if let url = address.picture(src) {
-            AsyncImage(url: url) { phase in
-                if let image = phase.image {
-                    image.resizable().scaledToFill()
-                } else {
-                    Rectangle().fill(.fill.tertiary)
+            // The frame sets the size; the picture fills it and is cut to it, so it never spills out.
+            Color.clear
+                .aspectRatio(ratio, contentMode: .fit)
+                .overlay {
+                    AsyncImage(url: url) { phase in
+                        if let image = phase.image {
+                            image.resizable().scaledToFill()
+                        } else if case .failure = phase {
+                            // A file that is not there: its alt text, small, in the frame it would have filled.
+                            Text(alt ?? "")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .padding(Space.medium)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .background(.fill.quaternary)
+                        } else {
+                            Rectangle().fill(.fill.tertiary)
+                        }
+                    }
                 }
-            }
-            .clipShape(.rect(cornerRadius: corner))
+                .clipShape(.rect(cornerRadius: corner))
             .accessibilityLabel(alt ?? "")
         } else if let alt, !alt.isEmpty {
             Text(alt).font(.footnote).foregroundStyle(.secondary)
@@ -86,7 +101,6 @@ struct ImagesView: View {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 VStack(alignment: .leading, spacing: Space.tight) {
                     PageImage(src: item.src, alt: item.alt)
-                        .aspectRatio(4 / 3, contentMode: .fit)
                     if let caption = item.caption {
                         Text(caption).font(.footnote).foregroundStyle(.secondary)
                     }
@@ -178,7 +192,7 @@ struct CardView: View {
     var body: some View {
         let row = HStack(spacing: Space.medium) {
             if let image {
-                PageImage(src: image, alt: nil, corner: Corner.inner)
+                PageImage(src: image, alt: nil, corner: Corner.inner, ratio: 1)
                     .frame(width: Control.field, height: Control.field)
             } else if let symbol = PageIcon.symbol(icon) {
                 Image(systemName: symbol).font(.title3).frame(width: Control.field, height: Control.field)
@@ -287,7 +301,6 @@ struct OptionCard: View {
         VStack(alignment: .leading, spacing: Space.medium) {
             if let image = option.image {
                 PageImage(src: image, alt: option.name, corner: Corner.inner)
-                    .aspectRatio(4 / 3, contentMode: .fit)
             }
             HStack(alignment: .firstTextBaseline) {
                 Text(option.name).font(.title3.weight(.semibold))

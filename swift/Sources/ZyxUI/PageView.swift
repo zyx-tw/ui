@@ -26,7 +26,8 @@ public struct PageView: View {
                             }
                         }
                     }
-                    .padding(.horizontal, Space.edge)
+                    // The same margin as the large title above.
+                    .padding(.horizontal, Space.large)
                     .padding(.bottom, Space.wide)
                 }
             } else if let web = address.web {
