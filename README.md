@@ -28,6 +28,16 @@ bunx shadcn@latest add @zyx/button -o
 bunx shadcn@latest add @zyx/dialog @zyx/select
 ```
 
+### SwiftUI
+
+The same names on Apple platforms come from the Swift package `ZyxUI` at the root of this repo (sources in `swift/`). It holds the shared spaces, corners and glass styles (`Space`, `Corner`, `Control`, `glassCard()`) and draws the page format (`PageView`, `PageScreen`, `BlockView`). Add it with Swift Package Manager, pinned to a tag:
+
+```swift
+.package(url: "https://github.com/zyx-tw/ui.git", exact: "<tag>")
+```
+
+Each platform keeps its own look: ZyxUI follows the app's DESIGN.md (Liquid Glass, system text), the web follows this site's.
+
 ## For agents
 
 Every page has a Markdown version, and the site describes itself to agents:
