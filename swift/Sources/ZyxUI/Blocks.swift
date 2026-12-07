@@ -1,0 +1,401 @@
+import SwiftUI
+
+// One view per block type in the page format. They follow the app's DESIGN.md:
+// system text styles, gray fills for content, corners from `Corner`.
+
+/// How a `text` block's Markdown is drawn. The app passes its own, so a page reads
+/// like its chat; the default draws inline Markdown only. Pictures never load.
+public struct MarkdownRenderer: Sendable {
+    let draw: @MainActor @Sendable (String) -> AnyView
+
+    public init(_ draw: @escaping @MainActor @Sendable (String) -> AnyView) { self.draw = draw }
+
+    public static let plain = MarkdownRenderer { md in
+        AnyView(Text(Self.inline(md)).frame(maxWidth: .infinity, alignment: .leading))
+    }
+
+    static func inline(_ md: String) -> AttributedString {
+        (try? AttributedString(markdown: md, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+            ?? AttributedString(md)
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var pageMarkdown: MarkdownRenderer = .plain
+    @Entry var pageAddress = PageAddress(id: nil)
+}
+
+public extension View {
+    /// The Markdown renderer for the `text` blocks below.
+    func pageMarkdown(_ renderer: MarkdownRenderer) -> some View { environment(\.pageMarkdown, renderer) }
+}
+
+/// One block of a page or a reply.
+public struct BlockView: View {
+    let block: Block
+    @Environment(\.pageMarkdown) private var markdown
+
+    public init(_ block: Block) { self.block = block }
+
+    public var body: some View {
+        switch block {
+        case .text(let md): markdown.draw(md)
+        case .images(let items): ImagesView(items: items)
+        case .table(let columns, let rows, let caption): TableView(columns: columns, rows: rows, caption: caption)
+        case .card(let title, let subtitle, let value, let image, let icon, let href):
+            CardView(title: title, subtitle: subtitle, value: value, image: image, icon: icon, href: href)
+        case .stats(let items): StatsView(items: items)
+        case .link(let url, let title, let site): LinkCard(url: url, title: title, site: site)
+        case .sources(let items): SourcesView(items: items)
+        case .option(let option): OptionCard(option: option)
+        case .unknown(let json): CodeBox(text: json.pretty)
+        }
+    }
+}
+
+/// A picture stored with the page or on dev.zyx.tw; any other address draws its alt text.
+struct PageImage: View {
+    let src: String
+    let alt: String?
+    var corner = Corner.picture
+    /// Width over height of the frame the picture fills and is cut to.
+    var ratio: CGFloat = 4 / 3
+    @Environment(\.pageAddress) private var address
+
+    var body: some View {
+        if let url = address.picture(src) {
+            // The frame sets the size; the picture fills it and is cut to it, so it never spills out.
+            Color.clear
+                .aspectRatio(ratio, contentMode: .fit)
+                .overlay {
+                    AsyncImage(url: url) { phase in
+                        if let image = phase.image {
+                            image.resizable().scaledToFill()
+                        } else if case .failure = phase {
+                            // A file that is not there: its alt text, small, in the frame it would have filled.
+                            Text(alt ?? "")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .padding(Space.medium)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .background(.fill.quaternary)
+                        } else {
+                            Rectangle().fill(.fill.tertiary)
+                        }
+                    }
+                }
+                .clipShape(.rect(cornerRadius: corner))
+            .accessibilityLabel(alt ?? "")
+        } else if let alt, !alt.isEmpty {
+            Text(alt).font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+}
+
+struct ImagesView: View {
+    let items: [Picture]
+
+    var body: some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: Space.small), count: items.count == 1 ? 1 : 2)
+        LazyVGrid(columns: columns, alignment: .leading, spacing: Space.medium) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                VStack(alignment: .leading, spacing: Space.tight) {
+                    PageImage(src: item.src, alt: item.alt)
+                    if let caption = item.caption {
+                        Text(caption).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A table: numbers align right. With `sortable`, a tap on a header sorts by it.
+struct TableView: View {
+    let columns: [String]
+    let rows: [[Cell]]
+    let caption: String?
+    var sortable = false
+    @State private var sort: (column: Int, up: Bool)?
+
+    private var sorted: [[Cell]] {
+        guard let sort else { return rows }
+        return rows.sorted { a, b in
+            let x = sort.column < a.count ? a[sort.column] : .text("")
+            let y = sort.column < b.count ? b[sort.column] : .text("")
+            return sort.up ? x < y : y < x
+        }
+    }
+
+    private func numeric(_ column: Int) -> Bool {
+        rows.contains { column < $0.count && { if case .number = $0[column] { true } else { false } }($0) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.small) {
+            ScrollView(.horizontal) {
+                Grid(alignment: .leading, horizontalSpacing: Space.large, verticalSpacing: Space.small) {
+                    GridRow {
+                        ForEach(columns.indices, id: \.self) { i in
+                            header(i).gridColumnAlignment(numeric(i) ? .trailing : .leading)
+                        }
+                    }
+                    Divider()
+                    ForEach(Array(sorted.enumerated()), id: \.offset) { _, row in
+                        GridRow {
+                            ForEach(columns.indices, id: \.self) { i in
+                                Text(i < row.count ? row[i].label : "").monospacedDigit()
+                            }
+                        }
+                    }
+                }
+                .padding(Space.large)
+            }
+            .scrollIndicators(.hidden)
+            .background(.fill.tertiary, in: .rect(cornerRadius: Corner.bubble))
+            if let caption {
+                Text(caption).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder private func header(_ i: Int) -> some View {
+        let label = Text(columns[i]).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+        if sortable {
+            Button {
+                withAnimation(.snappy) {
+                    sort = sort?.column == i ? (i, !(sort!.up)) : (i, true)
+                }
+            } label: {
+                HStack(spacing: Space.hairline) {
+                    label
+                    if sort?.column == i {
+                        Image(systemName: sort!.up ? "chevron.up" : "chevron.down").font(.caption2)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+        } else {
+            label
+        }
+    }
+}
+
+struct CardView: View {
+    let title: String
+    let subtitle: String?
+    let value: String?
+    let image: String?
+    let icon: String?
+    let href: String?
+
+    var body: some View {
+        let row = HStack(spacing: Space.medium) {
+            if let image {
+                PageImage(src: image, alt: nil, corner: Corner.inner, ratio: 1)
+                    .frame(width: Control.field, height: Control.field)
+            } else if let symbol = PageIcon.symbol(icon) {
+                Image(systemName: symbol).font(.title3).frame(width: Control.field, height: Control.field)
+            }
+            VStack(alignment: .leading, spacing: Space.hairline) {
+                Text(title).font(.body.weight(.semibold))
+                if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
+            }
+            Spacer(minLength: Space.small)
+            if let value { Text(value).font(.body.weight(.semibold)).monospacedDigit() }
+        }
+        .padding(Space.large)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.fill.tertiary, in: .rect(cornerRadius: Corner.bubble))
+        .foregroundStyle(.primary)
+
+        if let href, href.hasPrefix("https://"), let url = URL(string: href) {
+            Link(destination: url) { row }.buttonStyle(.plain)
+        } else {
+            row
+        }
+    }
+}
+
+struct StatsView: View {
+    let items: [Stat]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                if index > 0 { Divider() }
+                HStack(spacing: Space.small) {
+                    if let symbol = PageIcon.symbol(item.icon) {
+                        Image(systemName: symbol).foregroundStyle(.secondary).frame(width: Control.icon)
+                    }
+                    Text(item.label)
+                    Spacer(minLength: Space.small)
+                    if let progress = item.progress {
+                        ProgressView(value: min(max(progress, 0), 1))
+                            .tint(item.level.map(Color.data) ?? .secondary)
+                            .frame(width: 64)
+                    } else if let level = item.level {
+                        Circle().fill(Color.data(level)).frame(width: Space.small, height: Space.small)
+                    }
+                    Text(item.value).font(.body.weight(.semibold)).monospacedDigit()
+                }
+                .padding(.vertical, Space.medium)
+            }
+        }
+        .padding(.horizontal, Space.large)
+        .background(.fill.tertiary, in: .rect(cornerRadius: Corner.bubble))
+    }
+}
+
+struct LinkCard: View {
+    let url: String
+    let title: String?
+    let site: String?
+
+    var body: some View {
+        if let link = URL(string: url) {
+            Link(destination: link) {
+                HStack(spacing: Space.medium) {
+                    Image(systemName: "link").foregroundStyle(.secondary).frame(width: Control.icon)
+                    VStack(alignment: .leading, spacing: Space.hairline) {
+                        Text(title ?? link.host() ?? url).font(.body.weight(.semibold)).lineLimit(2)
+                        Text(site ?? link.host() ?? "").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(Space.large)
+                .background(.fill.tertiary, in: .rect(cornerRadius: Corner.bubble))
+                .foregroundStyle(.primary)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+struct SourcesView: View {
+    let items: [Source]
+
+    var body: some View {
+        Flow(spacing: Space.small) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                let tag = Text(item.label)
+                    .font(.footnote)
+                    .padding(.horizontal, Space.small)
+                    .padding(.vertical, Space.tight)
+                    .background(.fill.tertiary, in: .capsule)
+                if let url = item.url.flatMap(URL.init(string:)), item.url?.hasPrefix("https://") == true {
+                    Link(destination: url) { tag }.buttonStyle(.plain).foregroundStyle(.secondary)
+                } else {
+                    tag.foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+}
+
+/// One choice of a comparison. The pick carries a mark and a heavier outline.
+struct OptionCard: View {
+    let option: Option
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.medium) {
+            if let image = option.image {
+                PageImage(src: image, alt: option.name, corner: Corner.inner)
+            }
+            HStack(alignment: .firstTextBaseline) {
+                Text(option.name).font(.title3.weight(.semibold))
+                Spacer(minLength: Space.small)
+                if option.pick {
+                    Label("推薦", systemImage: "checkmark")
+                        .font(.footnote.weight(.semibold))
+                        .padding(.horizontal, Space.small)
+                        .padding(.vertical, Space.tight)
+                        .background(.fill.secondary, in: .capsule)
+                }
+            }
+            if let summary = option.summary {
+                Text(summary).foregroundStyle(.secondary)
+            }
+            if !option.points.isEmpty {
+                VStack(alignment: .leading, spacing: Space.tight) {
+                    ForEach(Array(option.points.enumerated()), id: \.offset) { _, point in
+                        Label(point, systemImage: "circle.fill")
+                            .labelStyle(PointStyle())
+                    }
+                }
+            }
+        }
+        .padding(Space.card)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(.fill.tertiary, in: .rect(cornerRadius: Corner.card))
+        .overlay {
+            if option.pick {
+                RoundedRectangle(cornerRadius: Corner.card).strokeBorder(.primary.opacity(0.5), lineWidth: 1.5)
+            }
+        }
+    }
+}
+
+private struct PointStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.small) {
+            configuration.icon.font(.system(size: 5)).foregroundStyle(.secondary).alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
+            configuration.title
+        }
+    }
+}
+
+/// A block this renderer does not know: its JSON, never dropped.
+struct CodeBox: View {
+    let text: String
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            Text(text).font(.footnote.monospaced()).padding(Space.medium)
+        }
+        .scrollIndicators(.hidden)
+        .background(.fill.tertiary, in: .rect(cornerRadius: Corner.inner))
+    }
+}
+
+/// Tags that wrap to the next line.
+struct Flow: Layout {
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
+        let width = rows.map { $0.width }.max() ?? 0
+        let height = rows.map { $0.height }.reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
+        return CGSize(width: proposal.width ?? width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in arrange(width: bounds.width, subviews: subviews) {
+            var x = bounds.minX
+            for index in row.items {
+                let size = subviews[index].sizeThatFits(.unspecified)
+                subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+            y += row.height + spacing
+        }
+    }
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> [(items: [Int], width: CGFloat, height: CGFloat)] {
+        var rows: [(items: [Int], width: CGFloat, height: CGFloat)] = []
+        var current: (items: [Int], width: CGFloat, height: CGFloat) = ([], 0, 0)
+        for index in subviews.indices {
+            let size = subviews[index].sizeThatFits(.unspecified)
+            let next = current.items.isEmpty ? size.width : current.width + spacing + size.width
+            if next > width, !current.items.isEmpty {
+                rows.append(current)
+                current = ([index], size.width, size.height)
+            } else {
+                current = (current.items + [index], next, max(current.height, size.height))
+            }
+        }
+        if !current.items.isEmpty { rows.append(current) }
+        return rows
+    }
+}
