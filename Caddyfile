@@ -47,6 +47,14 @@
 		Cache-Control "public, max-age=86400"
 	}
 
+	# The diagram runtime: pages on dev.zyx.tw load it from a sandbox with no
+	# origin, so it is open to every site. A file is final in its version (v1.js).
+	@canvas path /canvas/*
+	header @canvas {
+		Access-Control-Allow-Origin *
+		Cache-Control "public, max-age=300"
+	}
+
 	try_files {path}.html {path} {path}/index.html
 	file_server
 
