@@ -159,7 +159,17 @@ function paint(world: SVGGElement, l: Layout) {
   }
 }
 
-export function mount(spec: unknown, root: HTMLElement = document.body) {
+/**
+ * `preview` draws the whole picture to fit its frame, with no Fit and 1:1
+ * buttons and no room for the page corners: a diagram block on a page
+ * canvas. `page` is the full-screen page.
+ */
+export function mount(
+  spec: unknown,
+  root: HTMLElement = document.body,
+  view: "page" | "preview" = "page"
+) {
+  const top = view === "preview" ? MARGIN : TOP;
   const read = readSpec(spec);
   const l = read.spec ? layout(read.spec) : null;
   const errors = [...read.errors, ...(l?.errors ?? [])];
@@ -212,10 +222,10 @@ font-family:"Maple Mono NF CN",ui-monospace,monospace;font-variant-ligatures:non
   const fit = () => {
     const W = innerWidth;
     const H = innerHeight;
-    const k = Math.min(1, (W - 2 * MARGIN) / box.w, (H - TOP - MARGIN) / box.h);
+    const k = Math.min(1, (W - 2 * MARGIN) / box.w, (H - top - MARGIN) / box.h);
     T.k = k;
     T.x = (W - box.w * k) / 2 - box.x * k;
-    T.y = TOP - box.y * k;
+    T.y = top - box.y * k;
     apply();
   };
   const home = () => {
@@ -231,13 +241,14 @@ font-family:"Maple Mono NF CN",ui-monospace,monospace;font-variant-ligatures:non
             MARGIN - box.x * k,
             W / 2 - (l.buses[0]?.x ?? box.x + box.w / 2) * k
           );
-    T.y = TOP - box.y * k;
+    T.y = top - box.y * k;
     apply();
   };
+  const start = view === "preview" ? () => fit() : () => home();
   const actual = () => {
     T.k = 1;
     T.x = Math.max(MARGIN - box.x, (innerWidth - box.w) / 2 - box.x);
-    T.y = TOP - box.y;
+    T.y = top - box.y;
     apply();
   };
   const zoomAt = (cx: number, cy: number, f: number) => {
@@ -293,13 +304,13 @@ font-family:"Maple Mono NF CN",ui-monospace,monospace;font-variant-ligatures:non
     },
     { passive: false }
   );
-  stage.addEventListener("dblclick", home);
-  addEventListener("resize", home);
+  stage.addEventListener("dblclick", start);
+  addEventListener("resize", start);
   addEventListener("keydown", (e) => {
     const c: [number, number] = [innerWidth / 2, innerHeight / 2];
     if (e.key === "+" || e.key === "=") zoomAt(...c, 1.25);
     else if (e.key === "-") zoomAt(...c, 0.8);
-    else if (e.key === "0") home();
+    else if (e.key === "0") start();
     else return;
     e.preventDefault();
   });
@@ -316,12 +327,12 @@ font-family:"Maple Mono NF CN",ui-monospace,monospace;font-variant-ligatures:non
     b.addEventListener("pointerdown", (e) => e.stopPropagation());
     tools.appendChild(b);
   }
-  root.appendChild(tools);
+  if (view === "page") root.appendChild(tools);
 
   // Draw once the font is in: the layout measures cells, not pixels, but
   // the first view should not jump when Maple Mono swaps in.
-  home();
-  (document.fonts?.ready ?? Promise.resolve()).then(home);
+  start();
+  (document.fonts?.ready ?? Promise.resolve()).then(start);
 }
 
 // A page that loads this script has its spec in <script type="application/json" id="diagram">.
@@ -335,7 +346,11 @@ function boot() {
     spec = null;
     console.error("diagram: the spec is not JSON", error);
   }
-  mount(spec);
+  mount(
+    spec,
+    document.body,
+    tag.dataset.view === "preview" ? "preview" : "page"
+  );
 }
 if (typeof document !== "undefined") {
   if (document.readyState === "loading")

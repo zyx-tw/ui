@@ -38,6 +38,7 @@ src: wiselab-net.html
 
 - The page title is in the corners already. The diagram does not repeat it.
 - Write `<\/` for `</` inside the JSON, so a string cannot end the script tag.
+- A diagram block on a page canvas loads the same runtime with `data-view="preview"` on the spec tag: the whole picture fits its frame, with no `FIT` and `1:1` buttons.
 - `v1.js` is final in its version: a change that breaks a spec ships as `v2.js`.
 - Check a spec before you put it: `bun registry/zyx/canvas/check.ts page.html` (the file may be the bare JSON). The page also prints the same problems on screen and in the console.
 - Worked examples: `examples/wiselab-net.json` (a flat plane with 15 addresses, a router, 4 switches, 9 hosts) and `examples/small.json`.

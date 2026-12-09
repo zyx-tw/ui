@@ -2,8 +2,8 @@
 
 One format for what Kilo writes: a page on dev.zyx.tw and a rich reply in the Zyx chat. The web and the app each draw it with their own components.
 
-- **Source**: Markdown with `kilo` blocks. This is what Kilo writes and what is stored.
-- **Tree**: JSON. A converter turns the source into the tree; renderers draw only the tree.
+- **Source**: Markdown with `kilo` blocks, or the tree itself as JSON. Kilo writes either; a page with edges is written as JSON.
+- **Tree**: JSON. A converter turns Markdown into the tree; renderers draw only the tree.
 - **Contract**: `schema.json` describes the tree. The files in `examples/` are the test fixtures for every converter and renderer: each `<name>.md` must convert to `<name>.json`.
 
 ## Source
@@ -50,6 +50,8 @@ A converter never fails on a body. Renderers draw whatever comes out.
 
 - `v`: the format version, `1`. A new block type or a new optional field does not change it. Changing what an existing field means does.
 - A chat reply converts to `{ "v": 1, "blocks": [...] }`.
+- `edges` (optional): lines between blocks and to other pages. See [Canvas](#canvas).
+- `draft` (optional): `true` keeps the page off the home map while it is being worked on. Its address works as usual.
 - A field not listed here is ignored.
 - **Unknown blocks**: a renderer that meets a block type it does not know draws the block's JSON in a code box. It never drops it and never fails.
 
@@ -64,6 +66,7 @@ A converter never fails on a body. Renderers draw whatever comes out.
 | `canvas`  | Full-bleed interactive content or a large zoomable picture, inside the page frame (title and corners) | Empty | `src`: an HTML file stored with the page |
 | `blank`   | Free HTML that is the whole page, with no frame                            | Empty                                   | `src`: an HTML file stored with the page |
 
+- Every page except `canvas` and `blank` is also drawn as a canvas: see [Canvas](#canvas). The layout only says where blocks go when none says its column.
 - A network map or an architecture diagram is a `canvas` page with a spec and the shared runtime: see `registry/zyx/canvas/SPEC.md` (Diagram v1). Do not hand-write the SVG.
 - The app draws `article`, `compare` and `table` natively. It opens `deck`, `canvas` and `blank` in a web view.
 - `src` is a file name stored with the page (`[a-z0-9-]+\.html`). The web serves it from a sandboxed origin.
@@ -81,11 +84,26 @@ A converter never fails on a body. Renderers draw whatever comes out.
 | `link`    | `url`, `title?`, `site?`                                                                               | A link preview                              |
 | `sources` | `items`: 1 or more of `{ label, url? }`                                                                | Small source tags                           |
 | `option`  | `name`, `image?`, `summary?`, `points?` (strings), `pick?` (boolean)                                   | One choice of a comparison                  |
+| `button`  | `label`, `href`                                                                                        | One button that opens `href`                |
+| `frame`   | `src`, `embed?` (boolean)                                                                              | A web page inside the page; a link card when it cannot be embedded |
+| `diagram` | `spec`: a Diagram v1 spec (`registry/zyx/canvas/SPEC.md`)                                              | A network map or an architecture diagram    |
+
+Every block may also carry these fields. None of them changes what the block draws.
+
+| Field   | Value                                     | Says                                                                                |
+| ------- | ----------------------------------------- | ----------------------------------------------------------------------------------- |
+| `id`    | `[a-z0-9-]{1,64}`, unique in the page     | Its name, for edges and links. A block without one is `b<n>`, `n` its place from 1 |
+| `title` | string                                    | Its name in the list, on the canvas and at the top of its reading page             |
+| `col`   | integer, 0 or more                        | Its column on the canvas                                                            |
+| `w`     | integer, 240 to 1600, in px               | Its width on the canvas                                                             |
+| `h`     | integer, 120 to 1200, in px               | Its height on the canvas: `frame` (500 unless set) and `diagram` only               |
 
 - `value` and `table` cells are written as they should read (`"NT$2,490"`, `"24°"`). A number in a cell is a number: it sorts as one and aligns right.
 - `level` is `low`, `mid` or `high` and colors only a dot or a bar with the data hues; the value is always written too.
 - `progress` is a number from 0 to 1, drawn as a short bar.
-- `href` and `url` are `https://` links.
+- `href` and `url` are `https://` links. A `button`'s `href` may also be a path on dev.zyx.tw (`/wiselab-net`).
+- A `frame`'s `src` is a file stored with the page (`[a-z0-9-]+\.html`), a path on dev.zyx.tw (`/tui-ideas.html`) or an `https://` URL. `embed: false` draws the link card at once; the dev.zyx.tw `write` tool sets it when the site refuses to be embedded.
+- A `diagram`'s `spec` follows Diagram v1 and its house rules. It is drawn by the Diagram v1 runtime: whole on the canvas, with pan and zoom on its reading page.
 
 ### Pictures
 
@@ -122,3 +140,59 @@ An unknown icon name draws nothing.
 - A page's id is its path: `[a-z0-9-]+`, for example `router-compare-1207`.
 - `/<id>` is the web page, `/<id>.json` the tree and `/<id>.md` the source.
 - Files stored with a page live under `/<id>/`.
+
+## Canvas
+
+Every page is drawn on a canvas: blocks as boxes, edges as lines between them. On a phone the same blocks are a list first.
+
+### Edges
+
+```json
+{
+  "edges": [
+    { "from": "goal", "to": "net", "label": "draws" },
+    { "from": "net", "to": "/wiselab-net#hex", "dashed": true }
+  ]
+}
+```
+
+| Field    | Value                                     |
+| -------- | ----------------------------------------- |
+| `from`   | A block id on this page                   |
+| `to`     | A target, below                           |
+| `label`  | A few words on the line (optional)        |
+| `dashed` | `true` for what is not there yet          |
+
+`to` names one of 4 things:
+
+1. A block on this page: `net`.
+2. Another page: `/wiselab-net`.
+3. A block on another page: `/wiselab-net#hex`.
+4. Any other path on dev.zyx.tw, such as an old file: `/tui-ideas.html`.
+
+A target on another page is drawn as a small page card at the end of the line; it opens that page. An edge whose `from` is not a block on the page is not drawn; the writer is told.
+
+### Where blocks go
+
+The writer does not give coordinates, as in Diagram v1.
+
+1. **Columns**: `col` counts from 0, left to right. A block without `col` goes 1 column right of the furthest block before it in the list that has an edge to it, or to column 0.
+2. **Compare pages**: on a `compare` page, a run of `option` blocks without `col` takes one column each, side by side.
+3. **Order**: blocks in a column run top to bottom in list order.
+4. **Width**: a block is `w` wide, or its type's width: `text` 480, `table`, `images` and `diagram` 640, `frame` 800, the others 320. A column is as wide as its widest block.
+5. **Order to read**: the list order is the order on a phone and on the reading pages. Put blocks in the order a reader should meet them.
+
+### Reading
+
+- A tap or a click on a block opens its reading page, `/<id>?b=<block>`: one narrow column, the block's title, the block, then the blocks its edges lead to and come from.
+- Back returns to the canvas where it was.
+- A `frame` or a `diagram` on the canvas is a preview: it takes no input until its reading page opens it.
+
+### Gestures
+
+| Where   | Pan                                  | Zoom                              | Reset                         |
+| ------- | ------------------------------------ | --------------------------------- | ----------------------------- |
+| Desktop | Two fingers on a trackpad, or drag   | Pinch, or Ctrl or Cmd with the wheel | `FIT` and `1:1`, keys `0`, `+`, `-` |
+| Phone   | Drag                                 | Pinch                             | Double tap                    |
+
+- The desktop starts on the whole page (`FIT`), never larger than 1:1. The phone starts on the list; its canvas starts at 1:1 on the first block.

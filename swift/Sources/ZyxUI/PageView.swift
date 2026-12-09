@@ -19,7 +19,14 @@ public struct PageView: View {
                     VStack(alignment: .leading, spacing: Space.section) {
                         ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
                             switch group {
-                            case .one(let block): BlockView(block).frame(maxWidth: .infinity, alignment: .leading)
+                            case .one(let index, let block):
+                                VStack(alignment: .leading, spacing: Space.small) {
+                                    if let title = page.names[index].title {
+                                        Text(title).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                                    }
+                                    BlockView(block).frame(maxWidth: .infinity, alignment: .leading)
+                                    EdgesOut(page: page, from: page.names[index].id)
+                                }
                             case .options(let options): OptionsRow(options: options)
                             case .table(let columns, let rows, let caption):
                                 TableView(columns: columns, rows: rows, caption: caption, sortable: true)
@@ -38,22 +45,53 @@ public struct PageView: View {
         .navigationTitle(page.title)
     }
 
-    private enum Part { case one(Block), options([Option]), table([String], [[Cell]], String?) }
+    private enum Part { case one(Int, Block), options([Option]), table([String], [[Cell]], String?) }
 
     /// Consecutive options form one row; the table of a table page is sortable.
     private var groups: [Part] {
         var out: [Part] = []
-        for block in page.blocks {
+        for (index, block) in page.blocks.enumerated() {
             switch block {
             case .option(let option):
                 if case .options(let row) = out.last { out[out.count - 1] = .options(row + [option]) } else { out.append(.options([option])) }
             case .table(let columns, let rows, let caption) where page.layout == .table:
                 out.append(.table(columns, rows, caption))
             default:
-                out.append(.one(block))
+                out.append(.one(index, block))
             }
         }
         return out
+    }
+}
+
+/// The lines that leave a block, as small tags under it: the list form of the canvas.
+/// A line to another page or path opens it on the web.
+struct EdgesOut: View {
+    let page: Page
+    let from: String
+    @Environment(\.pageAddress) private var address
+
+    var body: some View {
+        let edges = page.edges.filter { $0.from == from }
+        if !edges.isEmpty {
+            Flow(spacing: Space.small) {
+                ForEach(Array(edges.enumerated()), id: \.offset) { _, edge in
+                    let local = !edge.to.hasPrefix("/")
+                    let name = local ? (page.title(of: edge.to) ?? edge.to) : edge.to
+                    let tag = Text("→ " + (edge.label.map { "\($0): " } ?? "") + name)
+                        .font(.footnote)
+                        .padding(.horizontal, Space.small)
+                        .padding(.vertical, Space.tight)
+                        .background(.fill.tertiary, in: .capsule)
+                        .foregroundStyle(.secondary)
+                    if !local, let url = address.open(edge.to.split(separator: "#").first.map(String.init) ?? edge.to) {
+                        Link(destination: url) { tag }.buttonStyle(.plain)
+                    } else {
+                        tag
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -111,6 +111,7 @@ The interface is flat and has exactly two layers.
 | 2. Window | Anything called up over the page or a working surface: dialog, alert dialog, sheet, menus, popovers, tooltips, toasts, the toolbar | A window: opaque `bg-background`, `rounded-control`, a 1px frame in `border` and `shadow-window`. Dialogs and alert dialogs are `bg-background/80` over their own 12px blur, so the page shows through them faintly and less than through the backdrop. Backdrops behind dialogs and sheets are a 12px blur alone with no tint |
 
 - Group page content with spacing and, where a line helps, a divider (`border-t` / `border-b`). Never wrap a group in a frame. `tokens:check` rejects `shadow-*` and a whole `border` in page code; only the components draw layer 2.
+- **The canvas is the exception**: on a page canvas (`page-canvas`, the dev.zyx.tw page drawn as blocks and the lines between them), each block is a card: a 1px frame in the ink at 40%, `rounded-control`, its title on the top edge as `Frame` labels a panel, over a dot grid of the `border` color every 24px. A frame there is what makes a block one thing a line can reach. Still no shadow, and the same page drawn as a list (a phone, a reading page) has no cards. `tokens:check` waives the frame rule for that file alone.
 - Controls keep their own outline: inputs, selects and outline buttons are controls, not containers.
 - Tooltips are small windows like the rest, in lowercase.
 - A form either is the page (layer 1, no frame) or is called up in a dialog. Short edits go in a dialog.
@@ -253,4 +254,4 @@ Web apps with an agent in them (AIntern, the FDE demos) share the server half to
 - **No stock copies.** A component exists once, in `registry/zyx`. Restyling happens in that file, not in a theme override aimed at someone else's markup.
 - **No marketing blocks (Hero, CTA, Pricing) in the registry.** Blocks exist for interface patterns that repeat across apps (confirming, empty lists, status pages); page content is composed at the call site.
 - **No CSS-in-JS.** Tailwind utilities on tokens; app stylesheets only for content.
-- **No color in chrome**, **no header or footer bars**, **no menu button for a short nav**, **no bold for hierarchy**, **no cards on the page**, **no shadows on the page**, **no frosted glass** (except the dialog, above), **no dark theme or theme switch**, **no second typeface.**
+- **No color in chrome**, **no header or footer bars**, **no menu button for a short nav**, **no bold for hierarchy**, **no cards on the page** (except blocks on a page canvas), **no shadows on the page**, **no frosted glass** (except the dialog, above), **no dark theme or theme switch**, **no second typeface.**

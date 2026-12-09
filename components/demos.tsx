@@ -45,6 +45,11 @@ import { StarMap } from "@/registry/zyx/components/star-map";
 import type { System } from "@/registry/zyx/lib/star-chart";
 import { LEAVE_EVENT } from "@/registry/zyx/components/page-decode";
 import { PageBlocks } from "@/registry/zyx/components/page-blocks";
+import {
+  PageCanvas,
+  type CanvasLinks,
+} from "@/registry/zyx/components/page-canvas";
+import edgesTree from "@/registry/zyx/page/examples/edges.json";
 import replyTree from "@/registry/zyx/page/examples/reply.json";
 import { Rows } from "@/registry/zyx/components/rows";
 import { SectionTitle } from "@/registry/zyx/components/section-title";
@@ -446,6 +451,18 @@ const SESSION: SessionTurn[] = [
     reply: "Saved. Ask me to roll back to it any time.",
   },
 ];
+
+// The page canvas demo shows its list form; its links leave for dev.zyx.tw.
+const DEMO_LINKS: CanvasLinks = {
+  readHref: (block) => `#${block}`,
+  targetHref: (target) =>
+    target.kind === "page"
+      ? `https://dev.zyx.tw/${target.page}`
+      : target.kind === "path"
+        ? `https://dev.zyx.tw${target.path}`
+        : `#${target.id}`,
+  resolveFrame: () => null,
+};
 
 const DEMOS: Record<string, React.ReactNode> = {
   "agent-session": (
@@ -983,6 +1000,7 @@ const DEMOS: Record<string, React.ReactNode> = {
   ),
   hero: <Hero title={<HeroTitle text="Devices" />} subtitle="devices 6" />,
   "page-blocks": <PageBlocks blocks={replyTree.blocks} />,
+  "page-canvas": <PageCanvas page={edgesTree} links={DEMO_LINKS} mode="list" />,
   rows: (
     <Rows
       rows={[

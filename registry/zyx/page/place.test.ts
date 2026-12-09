@@ -1,0 +1,146 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { describe, expect, test } from "bun:test";
+import Ajv2020 from "ajv/dist/2020";
+
+import { parsePage } from "./parse";
+import { blockTitle, place, target } from "../lib/page-place";
+
+const dir = join(import.meta.dir, "examples");
+const validate = new Ajv2020({ allErrors: true }).compile(
+  JSON.parse(readFileSync(join(import.meta.dir, "schema.json"), "utf8"))
+);
+const read = (name: string) =>
+  JSON.parse(readFileSync(join(dir, name), "utf8"));
+
+describe("pages written as JSON", () => {
+  const written = readdirSync(dir).filter(
+    (f) =>
+      f.endsWith(".json") &&
+      !readdirSync(dir).includes(f.replace(/\.json$/, ".md"))
+  );
+  test("there is at least one", () =>
+    expect(written.length).toBeGreaterThan(0));
+  for (const name of written)
+    test(`${name} fits the schema and places with no problems`, () => {
+      const page = read(name);
+      expect(validate(page), JSON.stringify(validate.errors)).toBe(true);
+      expect(place(page).problems).toEqual([]);
+    });
+});
+
+describe("place", () => {
+  const placed = place(read("edges.json"));
+  const col = (id: string) => placed.blocks.find((b) => b.id === id)!.col;
+
+  test("columns follow the edges", () => {
+    expect(col("goal")).toBe(0);
+    expect(col("net")).toBe(1);
+    expect(col("cost")).toBe(1);
+    expect(col("demo")).toBe(2);
+    expect(col("open")).toBe(2);
+  });
+  test("a written col wins, and a block without id is b<n>", () => {
+    expect(col("b6")).toBe(3);
+  });
+  test("widths and heights", () => {
+    const w = Object.fromEntries(placed.blocks.map((b) => [b.id, b.w]));
+    expect(w).toEqual({
+      goal: 480,
+      net: 640,
+      cost: 320,
+      demo: 800,
+      open: 320,
+      b6: 480,
+    });
+    expect(placed.blocks.find((b) => b.id === "demo")!.h).toBe(480);
+  });
+  test("titles", () => {
+    expect(placed.blocks.map((b) => b.title)).toEqual([
+      "Goal",
+      "Network",
+      "Cost",
+      "Live map",
+      "Open the full map",
+      "Notes",
+    ]);
+  });
+  test("edge targets", () => {
+    expect(placed.edges.map((e) => e.to)).toEqual([
+      { kind: "block", id: "net" },
+      { kind: "block", id: "cost" },
+      { kind: "block", id: "demo" },
+      { kind: "block", id: "open" },
+      { kind: "page", page: "wiselab-net", block: "hex" },
+      { kind: "path", path: "/tui-ideas.html" },
+    ]);
+  });
+  test("an edge back up the list does not move a column", () => {
+    const { blocks } = place({
+      layout: "article",
+      blocks: [
+        { type: "text", id: "a", md: "" },
+        { type: "text", id: "b", md: "" },
+      ],
+      edges: [
+        { from: "a", to: "b" },
+        { from: "b", to: "a" },
+      ],
+    });
+    expect(blocks.map((b) => b.col)).toEqual([0, 1]);
+  });
+  test("problems name the fix, and bad edges are not drawn", () => {
+    const { edges, problems } = place({
+      layout: "article",
+      blocks: [
+        { type: "text", id: "a", md: "" },
+        { type: "text", id: "a", md: "" },
+      ],
+      edges: [
+        { from: "x", to: "a" },
+        { from: "a", to: "nope" },
+        { from: "a", to: "//evil.com" },
+      ],
+    });
+    expect(edges).toEqual([]);
+    expect(problems).toHaveLength(4);
+    expect(problems[0]).toContain("is taken by block 1");
+  });
+  test("a compare page puts its options side by side", () => {
+    const { page } = parsePage(readFileSync(join(dir, "compare.md"), "utf8"));
+    const options = place(page).blocks.filter((b) => b.block.type === "option");
+    expect(options.map((b) => b.col)).toEqual(options.map((_, i) => i));
+  });
+  test("an article without edges is one column", () => {
+    const { page } = parsePage(readFileSync(join(dir, "article.md"), "utf8"));
+    expect(new Set(place(page).blocks.map((b) => b.col))).toEqual(new Set([0]));
+  });
+});
+
+describe("target", () => {
+  test("reads the 4 kinds and refuses the rest", () => {
+    expect(target("net")).toEqual({ kind: "block", id: "net" });
+    expect(target("/a-1")).toEqual({
+      kind: "page",
+      page: "a-1",
+      block: undefined,
+    });
+    expect(target("/vacuum/x.pdf")).toEqual({
+      kind: "path",
+      path: "/vacuum/x.pdf",
+    });
+    for (const bad of [
+      "//evil.com",
+      "https://x.com",
+      "/a b",
+      "/x.html#y",
+      "NET",
+    ])
+      expect(target(bad)).toBeNull();
+  });
+  test("block titles fall back to what the block says", () => {
+    expect(blockTitle({ type: "option", name: "AX3000" })).toBe("AX3000");
+    expect(blockTitle({ type: "text", md: "plain" })).toBe("");
+  });
+});
