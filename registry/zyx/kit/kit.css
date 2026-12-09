@@ -27,6 +27,12 @@
 );
 @source inline("{sm:,md:,lg:,}{col-span,row-span}-{1,2,3,4,full}");
 @source inline(
+  "{sm:,md:,lg:,}{inset,inset-x,inset-y,top,right,bottom,left}-{0,0.5,1,1.5,2,3,4,5,6,8,10,12,16,full}"
+);
+@source inline(
+  "{z-0,z-10,z-20,z-30,fixed,static,pointer-events-none,overflow-y-auto,overscroll-contain}"
+);
+@source inline(
   "{truncate,tabular-nums,uppercase,text-center,text-right,font-medium,overflow-x-auto,overflow-hidden,whitespace-nowrap,shrink-0,grow,flex-1,relative,absolute,sticky,top-0}"
 );
 @source inline(
