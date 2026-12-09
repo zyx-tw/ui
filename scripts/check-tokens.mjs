@@ -52,6 +52,10 @@ const exempt = {
     "shadow on a page",
     "frame on a page (use spacing or border-t / border-b)",
   ],
+  // The diagram runtime draws SVG in a sandboxed page that has no stylesheet
+  // of ours: its inks are content (the kind of each device), set as literals,
+  // and its type sizes are the body and caption sizes as SVG numbers.
+  "registry/zyx/canvas/draw.ts": ["color literal", "raw font size"],
   // The agent docs are prose: "rounded" there is a word, not a class.
   "lib/agent-docs.ts": [
     "radius (use rounded-control, rounded-inner or rounded-full)",

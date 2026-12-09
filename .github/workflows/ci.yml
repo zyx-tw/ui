@@ -21,6 +21,7 @@ jobs:
       - run: bun run tokens:check
       - run: bun run test:agent
       - run: bun run test:page
+      - run: bun run test:canvas
 
   # ZyxUI, the SwiftUI side: the page fixtures decode and convert as on the web, and it builds for iOS.
   swift:

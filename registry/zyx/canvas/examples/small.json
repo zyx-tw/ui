@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "nodes": [
+    { "id": "web", "col": 0, "title": "web", "rows": ["port: 443"] },
+    {
+      "id": "api",
+      "col": 1,
+      "title": "api",
+      "rows": ["port: 8080", "db: pg"],
+      "tone": "blue"
+    },
+    {
+      "id": "db",
+      "col": 2,
+      "title": "postgres",
+      "rows": ["port: 5432"],
+      "tone": "amber"
+    }
+  ],
+  "edges": [
+    { "from": "web", "to": "api" },
+    { "from": "api", "to": "db" }
+  ]
+}

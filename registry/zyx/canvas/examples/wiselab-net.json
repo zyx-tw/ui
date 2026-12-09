@@ -1,0 +1,384 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "campus",
+      "col": 2,
+      "title": "Campus",
+      "rows": [
+        "network: 140.118.123.0/24",
+        "gateway: 140.118.123.254",
+        "dns: 140.118.31.99"
+      ]
+    },
+    {
+      "id": "f211",
+      "col": 1,
+      "title": "free",
+      "rows": ["ip: 140.118.123.211/24"],
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "r212",
+      "col": 1,
+      "title": "MikroTik router",
+      "rows": ["ip: 140.118.123.212/24"],
+      "tone": "blue"
+    },
+    {
+      "id": "l212",
+      "col": 0,
+      "title": "Private LAN",
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "r213",
+      "col": 1,
+      "title": "MikroTik router",
+      "rows": ["ip: 140.118.123.213/24"],
+      "tone": "blue"
+    },
+    {
+      "id": "l213",
+      "col": 0,
+      "title": "Private LAN",
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "r214",
+      "col": 1,
+      "title": "MikroTik router",
+      "rows": ["ip: 140.118.123.214/24"],
+      "tone": "blue"
+    },
+    {
+      "id": "l214",
+      "col": 0,
+      "title": "Private LAN",
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "f215",
+      "col": 1,
+      "title": "free",
+      "rows": ["ip: 140.118.123.215/24"],
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "f216",
+      "col": 1,
+      "title": "free",
+      "rows": ["ip: 140.118.123.216/24"],
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "f217",
+      "col": 1,
+      "title": "free",
+      "rows": ["ip: 140.118.123.217/24"],
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "f218",
+      "col": 1,
+      "title": "free",
+      "rows": ["ip: 140.118.123.218/24"],
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "r219",
+      "col": 1,
+      "title": "MikroTik router",
+      "rows": ["ip: 140.118.123.219/24"],
+      "tone": "blue"
+    },
+    {
+      "id": "l219",
+      "col": 0,
+      "title": "Private LAN",
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "r220",
+      "col": 1,
+      "title": "MikroTik router",
+      "rows": ["ip: 140.118.123.220/24"],
+      "tone": "blue"
+    },
+    {
+      "id": "l220",
+      "col": 0,
+      "title": "Private LAN",
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "f221",
+      "col": 1,
+      "title": "free",
+      "rows": ["ip: 140.118.123.221/24"],
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "f222",
+      "col": 1,
+      "title": "free",
+      "rows": ["ip: 140.118.123.222/24"],
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "r223",
+      "col": 1,
+      "title": "MikroTik router",
+      "rows": ["ip: 140.118.123.223/24"],
+      "tone": "blue"
+    },
+    {
+      "id": "l223",
+      "col": 0,
+      "title": "Private LAN",
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "f224",
+      "col": 1,
+      "title": "free",
+      "rows": ["ip: 140.118.123.224/24"],
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "r225",
+      "col": 1,
+      "title": "MikroTik router",
+      "rows": ["ip: 140.118.123.225/24"],
+      "tone": "blue"
+    },
+    {
+      "id": "l225",
+      "col": 0,
+      "title": "Private LAN",
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "wifi",
+      "col": 1,
+      "title": "Wi-Fi",
+      "rows": ["ip: 140.118.123.227/24"],
+      "tone": "muted"
+    },
+    {
+      "id": "hex",
+      "col": 3,
+      "title": "MikroTik router hEX S",
+      "rows": [
+        "wan: 140.118.123.226/24",
+        "lan: 192.168.1.1/24",
+        "dhcp: 192.168.1.100-199",
+        "vlan: 100 on e1, e2"
+      ],
+      "tone": "blue"
+    },
+    {
+      "id": "sw1",
+      "col": 4,
+      "title": "MikroTik switch 1",
+      "rows": [
+        "uplink: e1 (trunk)",
+        "e2: carrel01 (tagged 100)",
+        "e3-e5: carrel02-carrel04"
+      ],
+      "tone": "muted",
+      "dashed": false
+    },
+    {
+      "id": "sw2",
+      "col": 4,
+      "title": "MikroTik switch 2",
+      "rows": ["uplink: e1", "e2-e5: carrel05-carrel08"],
+      "tone": "muted",
+      "dashed": false
+    },
+    {
+      "id": "sw3",
+      "col": 4,
+      "title": "MikroTik switch 3",
+      "rows": ["uplink: e1", "e2: carrel09"],
+      "tone": "muted",
+      "dashed": false
+    },
+    {
+      "id": "sw4",
+      "col": 4,
+      "title": "MikroTik switch 4",
+      "rows": ["uplink: e1", "e2-e5: free"],
+      "tone": "muted",
+      "dashed": true
+    },
+    {
+      "id": "c1",
+      "col": 5,
+      "title": "carrel01",
+      "tone": "amber",
+      "rows": [
+        "vlan: 100",
+        "ip: 140.118.123.229/24",
+        "gateway: 140.118.123.254",
+        "dns: 140.118.31.99",
+        "ip: 192.168.1.2/24"
+      ]
+    },
+    {
+      "id": "c2",
+      "col": 5,
+      "title": "carrel02",
+      "tone": "amber",
+      "rows": ["ip: 192.168.1.3/24"]
+    },
+    {
+      "id": "c3",
+      "col": 5,
+      "title": "carrel03",
+      "tone": "amber",
+      "rows": ["ip: 192.168.1.4/24"]
+    },
+    {
+      "id": "c4",
+      "col": 5,
+      "title": "carrel04",
+      "tone": "amber",
+      "rows": ["ip: 192.168.1.5/24"]
+    },
+    {
+      "id": "c5",
+      "col": 5,
+      "title": "carrel05",
+      "tone": "amber",
+      "rows": ["ip: 192.168.1.6/24"]
+    },
+    {
+      "id": "c6",
+      "col": 5,
+      "title": "carrel06",
+      "tone": "amber",
+      "rows": ["ip: 192.168.1.7/24"]
+    },
+    {
+      "id": "c7",
+      "col": 5,
+      "title": "carrel07",
+      "tone": "amber",
+      "rows": ["ip: 192.168.1.8/24"]
+    },
+    {
+      "id": "c8",
+      "col": 5,
+      "title": "carrel08",
+      "tone": "amber",
+      "rows": ["ip: 192.168.1.9/24"]
+    },
+    {
+      "id": "c9",
+      "col": 5,
+      "title": "carrel09",
+      "tone": "amber",
+      "rows": ["ip: 192.168.1.10/24"]
+    },
+    {
+      "id": "setup",
+      "col": 3,
+      "span": 3,
+      "title": "Setup",
+      "tone": "amber",
+      "rows": [
+        "goal: carrel01 owns 140.118.123.229, carrel02 to carrel09 use router NAT",
+        "e1: campus, untagged vlan 100 (pvid 100)",
+        "e2: switch 1, trunk: tagged vlan 100, untagged lan",
+        "e3 to e5: switch 2 to switch 4 (switch 4 is spare), untagged lan",
+        "switch 1: vlan-filtering=yes, carrel01 port tagged vlan 100, others untagged lan",
+        "switch 2 to 4: plain bridge, all ports untagged lan",
+        "carrel02 to carrel09: gateway 192.168.1.1, dns 192.168.1.1",
+        "router: vlan100 interface holds the wan ip, nat masquerade 192.168.1.0/24",
+        "carrel01: vmbr0 vlan-aware, 140 address on vmbr0.100",
+        "carrel site file: public.address 140.118.123.229/24, gateway .254, vlan 100",
+        "name: portal.wiselabtw.com, a 140.118.123.229, dns-01 via Cloudflare token"
+      ]
+    }
+  ],
+  "buses": [{ "id": "plane", "col": 2, "from": "campus" }],
+  "edges": [
+    { "from": "f211", "to": "plane" },
+    { "from": "r212", "to": "l212", "tone": "muted", "dashed": false },
+    { "from": "r212", "to": "plane" },
+    { "from": "r213", "to": "l213", "tone": "muted", "dashed": false },
+    { "from": "r213", "to": "plane" },
+    { "from": "r214", "to": "l214", "tone": "muted", "dashed": false },
+    { "from": "r214", "to": "plane" },
+    { "from": "f215", "to": "plane" },
+    { "from": "f216", "to": "plane" },
+    { "from": "f217", "to": "plane" },
+    { "from": "f218", "to": "plane" },
+    { "from": "r219", "to": "l219", "tone": "muted", "dashed": false },
+    { "from": "r219", "to": "plane" },
+    { "from": "r220", "to": "l220", "tone": "muted", "dashed": false },
+    { "from": "r220", "to": "plane" },
+    { "from": "f221", "to": "plane" },
+    { "from": "f222", "to": "plane" },
+    { "from": "r223", "to": "l223", "tone": "muted", "dashed": false },
+    { "from": "r223", "to": "plane" },
+    { "from": "f224", "to": "plane" },
+    { "from": "r225", "to": "l225", "tone": "muted", "dashed": false },
+    { "from": "r225", "to": "plane" },
+    { "from": "wifi", "to": "plane" },
+    { "from": "hex", "to": "plane", "tone": "amber" },
+    { "from": "hex", "to": "sw1", "tone": "amber" },
+    { "from": "sw1", "to": "c1", "tone": "amber" },
+    { "from": "sw1", "to": "c2", "tone": "amber" },
+    { "from": "sw1", "to": "c3", "tone": "amber" },
+    { "from": "sw1", "to": "c4", "tone": "amber" },
+    { "from": "hex", "to": "sw2", "tone": "amber" },
+    { "from": "sw2", "to": "c5", "tone": "amber" },
+    { "from": "sw2", "to": "c6", "tone": "amber" },
+    { "from": "sw2", "to": "c7", "tone": "amber" },
+    { "from": "sw2", "to": "c8", "tone": "amber" },
+    { "from": "hex", "to": "sw3", "tone": "amber" },
+    { "from": "sw3", "to": "c9", "tone": "amber" },
+    { "from": "hex", "to": "sw4", "tone": "amber" }
+  ],
+  "groups": [
+    {
+      "label": "Carrel  192.168.1.0/24",
+      "tone": "amber",
+      "nodes": [
+        "hex",
+        "sw1",
+        "sw2",
+        "sw3",
+        "sw4",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "setup"
+      ]
+    }
+  ]
+}

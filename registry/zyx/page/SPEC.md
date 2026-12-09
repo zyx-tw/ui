@@ -64,6 +64,7 @@ A converter never fails on a body. Renderers draw whatever comes out.
 | `canvas`  | Full-bleed interactive content or a large zoomable picture, inside the page frame (title and corners) | Empty | `src`: an HTML file stored with the page |
 | `blank`   | Free HTML that is the whole page, with no frame                            | Empty                                   | `src`: an HTML file stored with the page |
 
+- A network map or an architecture diagram is a `canvas` page with a spec and the shared runtime: see `registry/zyx/canvas/SPEC.md` (Diagram v1). Do not hand-write the SVG.
 - The app draws `article`, `compare` and `table` natively. It opens `deck`, `canvas` and `blank` in a web view.
 - `src` is a file name stored with the page (`[a-z0-9-]+\.html`). The web serves it from a sandboxed origin.
 - A recommendation in `compare` is the `option` with `"pick": true`.
