@@ -1,0 +1,44 @@
+/*
+ * The kit's stylesheet (public/kit/v1.css): the one theme, its fonts and the
+ * utilities the components and pages use. A page loads it from ui.zyx.tw and
+ * writes its own layout with these utilities, never with color or size
+ * literals of its own.
+ */
+@import url("https://ui.zyx.tw/fonts/maple-mono-nf-cn.css");
+@import "../styles/globals.css";
+
+@source "./";
+/* Layout a page writes in its own HTML, which no scan of this repo sees. */
+@source inline(
+  "{sm:,md:,lg:,}{flex,inline-flex,grid,block,inline-block,hidden,contents}"
+);
+@source inline(
+  "{sm:,md:,lg:,}{flex-col,flex-row,flex-wrap,items-{start,center,end,baseline},justify-{start,center,end,between},self-{start,center,end}}"
+);
+@source inline("{sm:,md:,lg:,xl:,2xl:,}grid-cols-{1,2,3,4,5,6,8,12}");
+@source inline(
+  "{sm:,md:,lg:,}{gap,gap-x,gap-y,p,px,py,pt,pb,m,mx,my,mt,mb}-{0,0.5,1,1.5,2,3,4,5,6,8,10,12,14,16,20,24,32}"
+);
+@source inline(
+  "{sm:,md:,lg:,}{w,h,size,min-w,max-w,min-h,max-h}-{full,fit,0,1,2,2.5,3,4,5,6,8,10,12,16,20,24,32,40,48,56,64,72,80,96}"
+);
+@source inline(
+  "{sm:,md:,lg:,xl:,2xl:,}{max-w}-{xs,sm,md,lg,xl,2xl,3xl,4xl,5xl,6xl,7xl,none}"
+);
+@source inline("{sm:,md:,lg:,}{col-span,row-span}-{1,2,3,4,full}");
+@source inline(
+  "{truncate,tabular-nums,uppercase,text-center,text-right,font-medium,overflow-x-auto,overflow-hidden,whitespace-nowrap,shrink-0,grow,flex-1,relative,absolute,sticky,top-0}"
+);
+@source inline(
+  "{text,bg,border,ring,outline}-{foreground,background,muted,muted-foreground,primary,primary-foreground,border,destructive,data-low,data-mid,data-high}"
+);
+@source inline(
+  "{text-display,text-headline,text-title,text-body,text-caption,rounded-control,rounded-inner,rounded-full,rounded-none,border,border-t,border-b,ring-1,ring-2,ring-inset}"
+);
+
+/* next/font defines these in an app; a page has the same faces by name. */
+:root {
+  --font-maple-mono: "Maple Mono NF CN";
+  --font-maple-mono-cjk: "Maple Mono NF CN";
+  --font-noto-sans-tc: "Noto Sans TC";
+}
