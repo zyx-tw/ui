@@ -25,7 +25,8 @@ jobs:
 
   # ZyxUI, the SwiftUI side: the page fixtures decode and convert as on the web, and it builds for iOS.
   swift:
-    runs-on: macos-26
+    # The lab's Mac Studio, one Tart VM per job (zyx-tw/runner).
+    runs-on: zyx-macos
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain
