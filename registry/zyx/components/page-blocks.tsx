@@ -23,7 +23,7 @@ import remarkGfm from "remark-gfm"
 
 import { cn } from "../lib/utils"
 import { Badge } from "./ui/badge"
-import { buttonVariants } from "./ui/button"
+import { Button } from "./ui/button"
 import { Progress } from "./ui/progress"
 import {
   Table,
@@ -725,15 +725,22 @@ function Unknown({ block }: { block: unknown }) {
 function ButtonBlock({ label, href }: { label: string; href: string | null }) {
   if (!href) return <span className="text-muted-foreground">{label}</span>
   const external = href.startsWith("https://")
+  // Outlined: a page may hold several, and none is its one main action.
   return (
-    <a
+    <Button
       data-slot="page-button"
-      href={href}
-      className={cn(buttonVariants(), "w-fit")}
-      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+      variant="outline"
+      nativeButton={false}
+      className="w-fit"
+      render={
+        <a
+          href={href}
+          {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+        />
+      }
     >
       {label}
-    </a>
+    </Button>
   )
 }
 

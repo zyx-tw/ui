@@ -404,7 +404,8 @@ struct Flow: Layout {
 }
 
 
-/// A `button` block: one prominent button that opens its `href`.
+/// A `button` block: a button that opens its `href`. Plain glass, since a
+/// page may hold several and none is its one main action.
 struct ButtonBlock: View {
     let label: String
     let href: String
@@ -413,7 +414,7 @@ struct ButtonBlock: View {
     var body: some View {
         if let url = address.open(href) {
             Link(destination: url) { Text(label).font(.body.weight(.semibold)) }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.glass)
         }
     }
 }

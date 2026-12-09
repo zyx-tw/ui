@@ -39,6 +39,10 @@ const COL_GAP = 128
 const ROW_GAP = 48
 const STUB_W = 240
 const PAD = 72
+/** The smallest zoom the first view may use: text still reads at it. */
+const LEGIBLE = 0.5
+/** Where the first view puts the top of the page, under the top corners. */
+const TOP = 64
 const MIN_ZOOM = 0.1
 const MAX_ZOOM = 2
 
@@ -67,37 +71,35 @@ export function PageCanvas({
     () => stubsOf(placed.edges, links),
     [placed, links]
   )
+  const canvas = (
+    <Canvas
+      blocks={placed.blocks}
+      edges={placed.edges}
+      stubs={stubs}
+      links={links}
+      storageKey={storageKey}
+    />
+  )
+  const list = (
+    <BlockList
+      blocks={placed.blocks}
+      edges={placed.edges}
+      stubs={stubs}
+      links={links}
+    />
+  )
   return (
     <div data-slot="page-canvas" className={cn("contents", className)}>
-      <div
-        className={cn(
-          mode === "list"
-            ? "hidden"
-            : mode === "canvas"
-              ? "contents"
-              : "max-sm:hidden"
-        )}
-      >
-        <Canvas
-          blocks={placed.blocks}
-          edges={placed.edges}
-          stubs={stubs}
-          links={links}
-          storageKey={storageKey}
-        />
-      </div>
-      <div
-        className={cn(
-          mode === "list" ? "block" : mode === "canvas" ? "hidden" : "sm:hidden"
-        )}
-      >
-        <BlockList
-          blocks={placed.blocks}
-          edges={placed.edges}
-          stubs={stubs}
-          links={links}
-        />
-      </div>
+      {mode === "canvas" ? (
+        canvas
+      ) : mode === "list" ? (
+        list
+      ) : (
+        <>
+          <div className="max-sm:hidden">{canvas}</div>
+          <div className="sm:hidden">{list}</div>
+        </>
+      )}
     </div>
   )
 }
@@ -233,12 +235,31 @@ function Canvas({
     apply()
   }, [apply, bounds])
 
+  // The first view of a wide screen: the whole page when it stays legible,
+  // else the page's full width from its top (a long column reads at 1:1).
+  const start = React.useCallback(() => {
+    const s = stage.current
+    if (!s) return
+    const b = bounds()
+    const W = s.clientWidth
+    const H = s.clientHeight
+    const whole = Math.min(1, (W - 2 * PAD) / b.w, (H - 2 * PAD) / b.h)
+    const across = Math.min(1, (W - 2 * PAD) / b.w)
+    if (whole >= LEGIBLE || across < LEGIBLE) return fit()
+    view.current = {
+      k: across,
+      x: (W - b.w * across) / 2 - b.x * across,
+      y: TOP - b.y * across,
+    }
+    apply()
+  }, [apply, bounds, fit])
+
   const actual = React.useCallback(
     (focus?: string) => {
       const s = stage.current
       if (!s) return
       const box = boxes?.get(focus ?? blocks[0]?.id ?? "")
-      if (box) view.current = { k: 1, x: 24 - box.x, y: 64 - box.y }
+      if (box) view.current = { k: 1, x: 24 - box.x, y: TOP - box.y }
       else {
         const { x, y, k } = view.current
         const cx = s.clientWidth / 2
@@ -296,8 +317,8 @@ function Canvas({
       view.current = saved
       apply()
     } else if (s.clientWidth < 640) actual()
-    else fit()
-  }, [boxes, storageKey, apply, fit, actual])
+    else start()
+  }, [boxes, storageKey, apply, start, actual])
 
   // Wheel: two fingers pan, pinch (ctrlKey) or Cmd with the wheel zooms.
   React.useEffect(() => {
@@ -528,9 +549,9 @@ function Canvas({
                 ...(b.h ? { height: b.h } : {}),
               }}
             >
-              {b.title && (
+              {labelOf(b) && (
                 <h3 className="absolute -top-2.5 right-3.5 left-3.5 w-fit max-w-fit truncate bg-background px-1.5 text-caption font-medium text-muted-foreground uppercase">
-                  {b.title}
+                  {labelOf(b)}
                 </h3>
               )}
               <div className={cn(b.h && "min-h-0 flex-1")}>
@@ -589,6 +610,11 @@ function Canvas({
       </div>
     </div>
   )
+}
+
+/** Whether a block wears its title as a label: a card carries its own. */
+function labelOf(b: Placed): string {
+  return b.block.type === "card" ? "" : b.title
 }
 
 function same(a: Map<string, Box>, b: Map<string, Box>) {
@@ -681,10 +707,10 @@ function BlockList({
         const { out } = lines(b.id)
         return (
           <section key={b.id} id={b.id} className="flex flex-col gap-3">
-            {b.title && (
+            {labelOf(b) && (
               <h2 className="font-medium">
                 <a href={links.readHref(b.id)} className="hover:underline">
-                  {b.title}
+                  {labelOf(b)}
                 </a>
               </h2>
             )}

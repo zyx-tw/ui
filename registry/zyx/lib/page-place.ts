@@ -81,7 +81,10 @@ export function blockTitle(block: Block): string {
   if (block.type === "link" && typeof block.url === "string")
     return block.url.replace(/^https:\/\//, "")
   if (block.type === "text" && typeof block.md === "string") {
-    const heading = /^#{1,6}\s+(.+)$/m.exec(block.md)
+    // Only a heading that opens the text names it.
+    const heading = /^#{1,6}\s+(.+)$/.exec(
+      block.md.trimStart().split("\n")[0] ?? ""
+    )
     if (heading?.[1]) return heading[1].trim()
   }
   return ""
