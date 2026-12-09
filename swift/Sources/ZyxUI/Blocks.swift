@@ -48,6 +48,9 @@ public struct BlockView: View {
         case .link(let url, let title, let site): LinkCard(url: url, title: title, site: site)
         case .sources(let items): SourcesView(items: items)
         case .option(let option): OptionCard(option: option)
+        case .button(let label, let href): ButtonBlock(label: label, href: href)
+        case .frame(let src): OpenOnWeb(target: src, symbol: "macwindow")
+        case .diagram: OpenOnWeb(target: nil, symbol: "point.3.connected.trianglepath.dotted")
         case .unknown(let json): CodeBox(text: json.pretty)
         }
     }
@@ -397,5 +400,50 @@ struct Flow: Layout {
         }
         if !current.items.isEmpty { rows.append(current) }
         return rows
+    }
+}
+
+
+/// A `button` block: one prominent button that opens its `href`.
+struct ButtonBlock: View {
+    let label: String
+    let href: String
+    @Environment(\.pageAddress) private var address
+
+    var body: some View {
+        if let url = address.open(href) {
+            Link(destination: url) { Text(label).font(.body.weight(.semibold)) }
+                .buttonStyle(.glassProminent)
+        }
+    }
+}
+
+/// A block the app does not draw itself (`frame`, `diagram`): a row that opens it on the web.
+struct OpenOnWeb: View {
+    /// What to open; nil opens the page itself.
+    let target: String?
+    let symbol: String
+    @Environment(\.pageAddress) private var address
+
+    private var url: URL? {
+        if let target { address.open(target) } else { address.web }
+    }
+
+    var body: some View {
+        if let url {
+            Link(destination: url) {
+                HStack(spacing: Space.medium) {
+                    Image(systemName: symbol).foregroundStyle(.secondary).frame(width: Control.icon)
+                    Text(url.host() == "dev.zyx.tw" ? url.path() : (url.host() ?? url.absoluteString))
+                        .font(.body).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Image(systemName: "arrow.up.right").foregroundStyle(.secondary)
+                }
+                .padding(Space.large)
+                .background(.fill.tertiary, in: .rect(cornerRadius: Corner.bubble))
+                .foregroundStyle(.primary)
+            }
+            .buttonStyle(.plain)
+        }
     }
 }

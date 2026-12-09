@@ -25,6 +25,21 @@ func names(_ suffix: String) throws -> [String] {
     }
 }
 
+@Test func canvasFieldsComeThrough() throws {
+    let page = try JSONDecoder().decode(Page.self, from: fixture("edges.json"))
+    #expect(page.names.map(\.id) == ["goal", "net", "cost", "demo", "open", "b6"])
+    #expect(page.names.first?.title == "Goal")
+    #expect(page.edges.count == 6 && page.edges[4].to == "/wiselab-net#hex" && page.edges[4].dashed == true)
+    #expect(page.blocks[1] == .diagram)
+    #expect(page.blocks[3] == .frame(src: "/tui-ideas.html"))
+    #expect(page.blocks[4] == .button(label: "Open the full map", href: "/wiselab-net"))
+    let address = PageAddress(id: "plan")
+    #expect(address.open("/wiselab-net")?.absoluteString == "https://dev.zyx.tw/wiselab-net")
+    #expect(address.open("demo.html")?.absoluteString == "https://dev.zyx.tw/plan/demo.html")
+    #expect(address.open("//evil.example") == nil)
+    #expect(address.open("javascript:x") == nil)
+}
+
 @Test func layoutsComeThrough() throws {
     for layout in PageLayout.allCases {
         let page = try JSONDecoder().decode(Page.self, from: fixture("\(layout.rawValue).json"))

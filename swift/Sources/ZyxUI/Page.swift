@@ -110,12 +110,18 @@ public enum Block: Decodable, Equatable, Sendable {
     case link(url: String, title: String?, site: String?)
     case sources([Source])
     case option(Option)
+    /// A button that opens `href`: an https URL or a path on dev.zyx.tw.
+    case button(label: String, href: String)
+    /// A web page inside the page: a stored file, a path on dev.zyx.tw or an https URL. The app opens it.
+    case frame(src: String)
+    /// A Diagram v1 picture. The app opens the page on the web to draw it.
+    case diagram
     /// A type this renderer does not know, or a known type with bad fields: drawn as its JSON.
     case unknown(JSON)
 
     private enum Key: String, CodingKey {
         case type, md, items, columns, rows, caption, title, subtitle, value, image, icon, href, url, site, name, summary,
-             points, pick
+             points, pick, label, src, spec
     }
 
     public init(from decoder: Decoder) throws {
@@ -152,6 +158,15 @@ public enum Block: Decodable, Equatable, Sendable {
                                       summary: try c.decodeIfPresent(String.self, forKey: .summary),
                                       points: try c.decodeIfPresent([String].self, forKey: .points) ?? [],
                                       pick: try c.decodeIfPresent(Bool.self, forKey: .pick) ?? false))
+            case "button":
+                let href = try c.decode(String.self, forKey: .href)
+                guard href.hasPrefix("https://") || href.hasPrefix("/") else { throw DecodingError.dataCorruptedError(forKey: .href, in: c, debugDescription: "not https or a path") }
+                self = .button(label: try c.decode(String.self, forKey: .label), href: href)
+            case "frame":
+                self = .frame(src: try c.decode(String.self, forKey: .src))
+            case "diagram":
+                _ = try c.decode(JSON.self, forKey: .spec)
+                self = .diagram
             default:
                 self = .unknown(try JSON(from: decoder))
             }
@@ -174,6 +189,14 @@ public enum PageLayout: String, Sendable, CaseIterable {
     public var native: Bool { self == .article || self == .compare || self == .table }
 }
 
+/// A line from a block to another block, page or path (SPEC.md, Canvas).
+public struct Edge: Decodable, Equatable, Sendable {
+    public let from: String
+    public let to: String
+    public let label: String?
+    public let dashed: Bool?
+}
+
 public struct Page: Decodable, Equatable, Sendable {
     public let v: Int
     public let layout: PageLayout
@@ -181,6 +204,9 @@ public struct Page: Decodable, Equatable, Sendable {
     public let deck: String?
     public let src: String?
     public let blocks: [Block]
+    /// Each block's `id` (or `b<n>`) and `title`, in the order of `blocks`.
+    public let names: [BlockName]
+    public let edges: [Edge]
 
     public init(v: Int = 1, layout: PageLayout = .article, title: String = "", deck: String? = nil, src: String? = nil,
                 blocks: [Block]) {
@@ -190,9 +216,11 @@ public struct Page: Decodable, Equatable, Sendable {
         self.deck = deck
         self.src = src
         self.blocks = blocks
+        names = blocks.indices.map { BlockName(id: "b\($0 + 1)", title: nil) }
+        edges = []
     }
 
-    private enum Key: String, CodingKey { case v, layout, title, deck, src, blocks }
+    private enum Key: String, CodingKey { case v, layout, title, deck, src, blocks, edges }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Key.self)
@@ -203,12 +231,42 @@ public struct Page: Decodable, Equatable, Sendable {
         deck = try? c.decodeIfPresent(String.self, forKey: .deck)
         src = try? c.decodeIfPresent(String.self, forKey: .src)
         blocks = try c.decodeIfPresent([Block].self, forKey: .blocks) ?? []
+        let raw = (try? c.decodeIfPresent([BlockName.Raw].self, forKey: .blocks)) ?? []
+        names = blocks.indices.map { i in
+            let r = i < raw.count ? raw[i] : nil
+            let id = r?.id.flatMap { $0.wholeMatch(of: /[a-z0-9-]{1,64}/) != nil ? $0 : nil } ?? "b\(i + 1)"
+            let title = r?.title.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
+            return BlockName(id: id, title: title)
+        }
+        edges = (try? c.decodeIfPresent([Edge].self, forKey: .edges)) ?? []
+    }
+
+    /// The title of the block with this id, for a line that leads to it.
+    public func title(of id: String) -> String? {
+        names.first { $0.id == id }?.title
     }
 
     /// A chat reply: the same body without front matter, as an article with no title.
     public static func reply(_ text: String) -> Page {
         let data = (try? JSONEncoder().encode(PageSource.tree(reply: text))) ?? Data()
         return (try? JSONDecoder().decode(Page.self, from: data)) ?? Page(blocks: [.text(md: text)])
+    }
+}
+
+/// A block's name: its id for edges and links, its title for lists and reading.
+public struct BlockName: Equatable, Sendable {
+    public let id: String
+    public let title: String?
+
+    struct Raw: Decodable {
+        let id: String?
+        let title: String?
+        private enum Key: String, CodingKey { case id, title }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: Key.self)
+            id = try? c.decodeIfPresent(String.self, forKey: .id)
+            title = try? c.decodeIfPresent(String.self, forKey: .title)
+        }
     }
 }
 
@@ -238,6 +296,13 @@ public struct PageAddress: Sendable, Equatable {
     public func file(_ name: String) -> URL? {
         guard let id, name.wholeMatch(of: /[a-z0-9-]+\.html/) != nil else { return nil }
         return Self.site.appending(path: id).appending(path: name)
+    }
+
+    /// Where a button's `href` or a frame's `src` goes: an https URL, a path on dev.zyx.tw, or a file stored with the page.
+    public func open(_ target: String) -> URL? {
+        if target.hasPrefix("https://") { return URL(string: target) }
+        if target.hasPrefix("/"), !target.hasPrefix("//") { return URL(string: Self.site.absoluteString + target) }
+        return file(target)
     }
 
     /// The id in a link to a page, such as `https://dev.zyx.tw/router-compare-1207`.

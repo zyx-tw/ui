@@ -27,6 +27,14 @@ const exempt = {
   // literal colors, not Tailwind classes or CSS variables.
   "registry/zyx/components/og-image.tsx": "all",
   "app/opengraph-image.tsx": "all",
+  // The page canvas draws each block as a framed card on a dot grid: the one
+  // page surface where a frame is allowed (DESIGN.md, Layers). No shadow.
+  // Blocks sit where the layout puts them, and the grid follows pan and zoom,
+  // so positions and the grid are inline styles.
+  "registry/zyx/components/page-canvas.tsx": [
+    "frame on a page (use spacing or border-t / border-b)",
+    "inline style",
+  ],
   // The GitHub contribution grid is data: one character per day, laid out by
   // inline grid columns and set at the size that makes a week one column.
   "registry/zyx/components/status.tsx": [
