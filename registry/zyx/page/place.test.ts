@@ -107,10 +107,17 @@ describe("place", () => {
     expect(problems).toHaveLength(4);
     expect(problems[0]).toContain("is taken by block 1");
   });
-  test("a compare page puts its options side by side", () => {
+  test("a compare page reads left to right: before, each option, after", () => {
     const { page } = parsePage(readFileSync(join(dir, "compare.md"), "utf8"));
-    const options = place(page).blocks.filter((b) => b.block.type === "option");
-    expect(options.map((b) => b.col)).toEqual(options.map((_, i) => i));
+    const placed = place(page).blocks;
+    const options = placed.filter((b) => b.block.type === "option");
+    const first = options[0]!.col;
+    expect(options.map((b) => b.col)).toEqual(options.map((_, i) => first + i));
+    const last = placed.indexOf(options.at(-1)!);
+    for (const b of placed.slice(0, placed.indexOf(options[0]!)))
+      expect(b.col).toBeLessThan(first);
+    for (const b of placed.slice(last + 1))
+      expect(b.col).toBeGreaterThan(options.at(-1)!.col);
   });
   test("an article without edges is one column", () => {
     const { page } = parsePage(readFileSync(join(dir, "article.md"), "utf8"));

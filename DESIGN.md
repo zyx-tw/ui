@@ -242,6 +242,10 @@ Web apps with an agent in them (AIntern, the FDE demos) share the server half to
 - **Spans carry names, ids, counts and timings**, never prompts, file content or credentials.
 - **Node.js runtime**: the kit uses `node:crypto`, `node:async_hooks` and undici; route handlers that use it run on Node.js, not the edge.
 
+## Kit
+
+A page written as one HTML file (an interactive page on dev.zyx.tw, a demo with no build) loads `https://ui.zyx.tw/kit/v1.css` and `https://ui.zyx.tw/kit/v1.js` and writes its controls with `Zyx.ui`, the same components built from `registry/zyx/`. It never hand-writes a theme, a color or a font size. `registry/zyx/kit/README.md` has the starter page and the rules. dev.zyx.tw warns when a stored HTML file does not load the kit.
+
 ## Adding or changing a component
 
 1. Edit or add `registry/zyx/components/ui/<name>.tsx`. Import siblings relatively.
