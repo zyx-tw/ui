@@ -137,16 +137,13 @@ function arrange(
       stubs.map((s) => ({ id: `stub:${s.key}`, w: STUB_W }))
     )
   const order = [...cols.keys()].sort((a, b) => a - b)
-  const tall = (items: { id: string }[]) =>
-    items.reduce((sum, it) => sum + (heights.get(it.id) ?? 0), 0) +
-    ROW_GAP * Math.max(0, items.length - 1)
-  const tallest = Math.max(0, ...order.map((c) => tall(cols.get(c)!)))
   const boxes = new Map<string, Box>()
   let x = 0
   for (const c of order) {
     const items = cols.get(c)!
     const width = Math.max(...items.map((it) => it.w))
-    let y = (tallest - tall(items)) / 2
+    // Every column starts at the top, so reading starts in one line.
+    let y = 0
     for (const it of items) {
       const h = heights.get(it.id) ?? 0
       boxes.set(it.id, { x, y, w: it.w, h })
