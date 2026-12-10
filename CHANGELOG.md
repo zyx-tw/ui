@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/zyx-tw/ui/compare/v1.1.0...v1.1.1) (2026-12-10)
+
+
+### Bug fixes
+
+* **page:** a video's caption and save button sit under the video, as wide as it ([#39](https://github.com/zyx-tw/ui/issues/39)) ([6f7b6ad](https://github.com/zyx-tw/ui/commit/6f7b6ad1c59dc3806561837c0a0b538b6c93915b))
+
 ## [1.1.0](https://github.com/zyx-tw/ui/compare/v1.0.1...v1.1.0) (2026-12-10)
 
 
