@@ -102,7 +102,10 @@ function measure({ sizes, weights, notes, suggestion, button, lineEm }) {
         const widest = Math.max(...rects.map((rect) => rect.width));
         const ems = widest / parseFloat(style.fontSize);
         if (ems > lineEm && !long.has(describe(element)))
-          long.set(describe(element), `${Math.round(ems)}em "${snippet(text)}"`);
+          long.set(
+            describe(element),
+            `${Math.round(ems)}em "${snippet(text)}"`
+          );
       }
     }
     for (const note of notes)
