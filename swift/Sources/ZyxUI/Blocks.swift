@@ -39,7 +39,7 @@ public struct BlockView: View {
 
     public var body: some View {
         switch block {
-        case .text(let md): markdown.draw(md)
+        case .text(let md): TextView(md: md)
         case .images(let items): ImagesView(items: items)
         case .table(let columns, let rows, let caption): TableView(columns: columns, rows: rows, caption: caption)
         case .card(let title, let subtitle, let value, let image, let icon, let href):
@@ -57,6 +57,75 @@ public struct BlockView: View {
 }
 
 /// A picture stored with the page or on dev.zyx.tw; any other address draws its alt text.
+/// A `text` block: its Markdown, with a picture alone on its line (`![alt](src)`) drawn whole, as the web draws it,
+/// between the words above and below it. The renderer draws the words; a picture inside a line stays its alt text.
+struct TextView: View {
+    let md: String
+    @Environment(\.pageMarkdown) private var markdown
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.large) {
+            ForEach(Array(Self.parts(md).enumerated()), id: \.offset) { _, part in
+                switch part {
+                case .words(let words): markdown.draw(words)
+                case .picture(let src, let alt): MarkdownPicture(src: src, alt: alt)
+                }
+            }
+        }
+    }
+
+    enum Part: Equatable { case words(String), picture(src: String, alt: String) }
+
+    /// The words and the pictures alone on their lines, in order; blank runs of words dropped.
+    static func parts(_ md: String) -> [Part] {
+        var parts: [Part] = []
+        var words: [Substring] = []
+        func flush() {
+            let joined = words.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+            if !joined.isEmpty { parts.append(.words(joined)) }
+            words = []
+        }
+        var fenced = false
+        for line in md.split(separator: "\n", omittingEmptySubsequences: false) {
+            if line.trimmingCharacters(in: .whitespaces).hasPrefix("```") { fenced.toggle() }
+            if !fenced, let m = line.trimmingCharacters(in: .whitespaces).wholeMatch(of: /!\[(?<alt>[^\]]*)\]\((?<src>[^)\s]+)\)/) {
+                flush()
+                parts.append(.picture(src: String(m.output.src), alt: String(m.output.alt)))
+            } else {
+                words.append(line)
+            }
+        }
+        flush()
+        return parts
+    }
+}
+
+/// A picture from a page's Markdown: whole, as wide as the page, in its own proportion, with the picture's corner.
+struct MarkdownPicture: View {
+    let src: String
+    let alt: String
+    @Environment(\.pageAddress) private var address
+
+    var body: some View {
+        if let url = address.picture(src) {
+            AsyncImage(url: url) { phase in
+                if let image = phase.image {
+                    image.resizable().scaledToFit()
+                } else if case .failure = phase {
+                    Text(alt).font(.footnote).foregroundStyle(.secondary)
+                } else {
+                    Rectangle().fill(.fill.tertiary).aspectRatio(4 / 3, contentMode: .fit)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .clipShape(.rect(cornerRadius: Corner.picture))
+            .accessibilityLabel(alt)
+        } else if !alt.isEmpty {
+            Text(alt).font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+}
+
 struct PageImage: View {
     let src: String
     let alt: String?
