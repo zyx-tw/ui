@@ -41,6 +41,33 @@ public struct Picture: Codable, Equatable, Sendable {
     public let src: String
     public let alt: String?
     public let caption: String?
+    /// The picture's size in pixels, upright. dev.zyx.tw fills it in so a renderer reserves the space before the picture loads.
+    public let width: Double?
+    public let height: Double?
+
+    public init(src: String, alt: String? = nil, caption: String? = nil, width: Double? = nil, height: Double? = nil) {
+        self.src = src
+        self.alt = alt
+        self.caption = caption
+        self.width = width
+        self.height = height
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        src = try c.decode(String.self, forKey: .src)
+        alt = try c.decodeIfPresent(String.self, forKey: .alt)
+        caption = try c.decodeIfPresent(String.self, forKey: .caption)
+        // A size that is not a number only costs the reserved space, never the picture.
+        width = try? c.decodeIfPresent(Double.self, forKey: .width)
+        height = try? c.decodeIfPresent(Double.self, forKey: .height)
+    }
+
+    /// The size when both sides are known and positive.
+    public var size: CGSize? {
+        guard let width, let height, width > 0, height > 0 else { return nil }
+        return CGSize(width: width, height: height)
+    }
 }
 
 /// `level` colors only a dot or a bar; the value is always written too.

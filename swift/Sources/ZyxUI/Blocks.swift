@@ -1,3 +1,4 @@
+import ImageIO
 import SwiftUI
 
 // One view per block type in the page format. They follow the app's DESIGN.md:
@@ -186,25 +187,9 @@ struct TextView: View {
 struct MarkdownPicture: View {
     let src: String
     let alt: String
-    @Environment(\.pageAddress) private var address
 
     var body: some View {
-        if let url = address.picture(src) {
-            AsyncImage(url: url) { phase in
-                if let image = phase.image {
-                    image.resizable().scaledToFit()
-                } else if case .failure = phase {
-                    Text(alt).font(.footnote).foregroundStyle(.secondary)
-                } else {
-                    Rectangle().fill(.fill.tertiary).aspectRatio(4 / 3, contentMode: .fit)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .clipShape(.rect(cornerRadius: Corner.picture))
-            .accessibilityLabel(alt)
-        } else if !alt.isEmpty {
-            Text(alt).font(.footnote).foregroundStyle(.secondary)
-        }
+        WholeImage(src: src, alt: alt)
     }
 }
 
@@ -212,8 +197,8 @@ struct PageImage: View {
     let src: String
     let alt: String?
     var corner = Corner.picture
-    /// Width over height of the frame the picture fills and is cut to.
-    var ratio: CGFloat = 4 / 3
+    /// Width over height of the frame the picture fills and is cut to: a thumbnail, never content (SPEC, Pictures).
+    var ratio: CGFloat = 1
     @Environment(\.pageAddress) private var address
 
     var body: some View {
@@ -246,15 +231,101 @@ struct PageImage: View {
     }
 }
 
+/// A picture whole (SPEC, Pictures): as wide as its place, as tall as its own proportion, never cut.
+/// A known size reserves the space before it loads; an unknown one holds 4:3 until it loads, then settles once.
+struct WholeImage: View {
+    let src: String
+    let alt: String?
+    var size: CGSize?
+    var corner = Corner.picture
+    @Environment(\.pageAddress) private var address
+    @State private var loaded: LoadedPicture?
+    @State private var failed = false
+
+    /// A picture taller than this many times its width is scaled down to it.
+    static let tallest: CGFloat = 3
+
+    var body: some View {
+        if let url = address.picture(src) {
+            let known = loaded?.size ?? size
+            let ratio = known.map { $0.width / $0.height } ?? 4 / 3
+            // The space is the picture's own proportion, or the cap; the picture fits it from the top left.
+            Color.clear
+                .aspectRatio(max(ratio, 1 / Self.tallest), contentMode: .fit)
+                .frame(maxWidth: .infinity)
+                .overlay(alignment: .topLeading) {
+                    if let loaded {
+                        Image(decorative: loaded.image, scale: 1)
+                            .resizable()
+                            .aspectRatio(ratio, contentMode: .fit)
+                            .clipShape(.rect(cornerRadius: corner))
+                    } else if failed {
+                        Text(alt ?? "")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .padding(Space.medium)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(.fill.quaternary, in: .rect(cornerRadius: corner))
+                    } else {
+                        RoundedRectangle(cornerRadius: corner).fill(.fill.tertiary)
+                    }
+                }
+                .task(id: url) {
+                    failed = false
+                    loaded = await LoadedPicture.load(url)
+                    failed = loaded == nil
+                }
+                .accessibilityElement()
+                .accessibilityLabel(alt ?? "")
+                .accessibilityAddTraits(.isImage)
+        } else if let alt, !alt.isEmpty {
+            Text(alt).font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// A decoded picture, upright (its EXIF orientation applied), and its size in pixels.
+struct LoadedPicture: @unchecked Sendable, Equatable {
+    let image: CGImage
+    var size: CGSize { CGSize(width: image.width, height: image.height) }
+
+    static func == (a: Self, b: Self) -> Bool { a.image === b.image }
+
+    /// The longest side kept in memory: sharp at 3x on the widest block.
+    static let longest = 2400
+    nonisolated(unsafe) private static let cache: NSCache<NSURL, CGImage> = {
+        let cache = NSCache<NSURL, CGImage>()
+        cache.countLimit = 64
+        return cache
+    }()
+
+    static func load(_ url: URL) async -> LoadedPicture? {
+        if let image = cache.object(forKey: url as NSURL) { return LoadedPicture(image: image) }
+        guard let (data, response) = try? await URLSession.shared.data(from: url),
+              (response as? HTTPURLResponse)?.statusCode ?? 200 < 400,
+              let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: longest,
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        cache.setObject(image, forKey: url as NSURL)
+        return LoadedPicture(image: image)
+    }
+}
+
+/// 1 picture takes the width; 2 to 4 go 2 to a row. A row aligns at the top, each picture its own height, its caption under it.
 struct ImagesView: View {
     let items: [Picture]
 
     var body: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: Space.small), count: items.count == 1 ? 1 : 2)
-        LazyVGrid(columns: columns, alignment: .leading, spacing: Space.medium) {
+        let column = GridItem(.flexible(), spacing: Space.small, alignment: .topLeading)
+        LazyVGrid(columns: Array(repeating: column, count: items.count == 1 ? 1 : 2), alignment: .leading, spacing: Space.medium) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 VStack(alignment: .leading, spacing: Space.tight) {
-                    PageImage(src: item.src, alt: item.alt)
+                    WholeImage(src: item.src, alt: item.alt, size: item.size)
                     if let caption = item.caption {
                         Text(caption).font(.footnote).foregroundStyle(.secondary)
                     }
@@ -506,7 +577,7 @@ struct OptionCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.medium) {
             if let image = option.image {
-                PageImage(src: image, alt: option.name, corner: Corner.inner)
+                WholeImage(src: image, alt: option.name, corner: Corner.inner)
             }
             HStack(alignment: .firstTextBaseline) {
                 Text(option.name).font(.title3.weight(.semibold))
