@@ -124,6 +124,7 @@ public struct BlockView: View {
         switch block {
         case .text(let md): TextView(md: md)
         case .images(let items): ImagesView(items: items)
+        case .video(let video): VideoView(video: video)
         case .table(let columns, let rows, let caption): TableView(columns: columns, rows: rows, caption: caption)
         case .card(let title, let subtitle, let value, let image, let icon, let href):
             CardView(title: title, subtitle: subtitle, value: value, image: image, icon: icon, href: href)

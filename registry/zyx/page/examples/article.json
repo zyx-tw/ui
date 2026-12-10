@@ -54,6 +54,16 @@
       ]
     },
     {
+      "type": "video",
+      "src": "walkthrough.mp4",
+      "poster": "walkthrough.jpg",
+      "alt": "Opening a page and its reading view",
+      "caption": "A page, opened",
+      "width": 1280,
+      "height": 720,
+      "duration": 12.5
+    },
+    {
       "type": "card",
       "title": "Page format v1",
       "subtitle": "The spec this page is written in",
