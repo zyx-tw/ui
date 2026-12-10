@@ -52,6 +52,7 @@ A converter never fails on a body. Renderers draw whatever comes out.
 - A chat reply converts to `{ "v": 1, "blocks": [...] }`.
 - `edges` (optional): lines between blocks and to other pages. See [Canvas](#canvas).
 - `draft` (optional): `true` keeps the page off the home map while it is being worked on. Its address works as usual.
+- `entry` (optional): the id of the block a reader starts on. The first view opens on it: see [Reading](#reading). Without it, or when it names no block, the page opens on its first block. In Markdown it is the front matter key `entry`.
 - A field not listed here is ignored.
 - **Unknown blocks**: a renderer that meets a block type it does not know draws the block's JSON in a code box. It never drops it and never fails.
 
@@ -76,7 +77,7 @@ A converter never fails on a body. Renderers draw whatever comes out.
 
 | Type      | Fields                                                                                                 | Draws                                       |
 | --------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
-| `text`    | `md` (string, Markdown)                                                                                | Paragraphs, lists, headings, code, quotes   |
+| `text`    | `md` (string, Markdown)                                                                                | Paragraphs, lists, headings, code, quotes, and inline bold, italic, code and links |
 | `images`  | `items`: 1 to 4 of `{ src, alt?, caption? }`                                                           | A grid of pictures                          |
 | `table`   | `columns` (strings), `rows` (arrays of string or number), `caption?`                                   | A table; numbers align right                |
 | `card`    | `title`, `subtitle?`, `value?`, `image?`, `icon?`, `href?`                                             | One row: picture or icon, title and subtitle, value at the end |
@@ -179,8 +180,12 @@ The writer does not give coordinates, as in Diagram v1.
 1. **Columns**: `col` counts from 0, left to right. A block without `col` goes 1 column right of the furthest block before it in the list that has an edge to it, or to column 0.
 2. **Compare pages**: on a `compare` page, a run of `option` blocks without `col` takes one column each, side by side.
 3. **Order**: blocks in a column run top to bottom in list order.
-4. **Width**: a block is `w` wide, or its type's width: `text` 480, `table`, `images` and `diagram` 640, `frame` 800, the others 320. A column is as wide as its widest block.
+4. **Width**: a block with `w` is that wide. `images` and `diagram` are 640 and `frame` 800. Every other block is as wide as its content, within bounds: `text` 320 to 720, `table` 320 to 1600, `stats` 320 to 720, the others 240 to 560. A column is as wide as its widest block.
+   - Prose (paragraphs, lists, quotes) stops at a readable measure of 40 characters wide, about 40 CJK characters.
+   - A table cell of 16 characters or fewer stays on one line. A longer cell wraps between 12 and 24 characters wide. A short label column never breaks a word or a CJK label into single characters.
+   - A `stats` label and its value share a line when they fit; else the value goes under the label.
 5. **Order to read**: the list order is the order on a phone and on the reading pages. Put blocks in the order a reader should meet them.
+6. **Beside its source**: a block that an edge reaches from a column on its left starts no higher than that block, so a detail sits beside its topic.
 
 ### Reading
 
@@ -195,4 +200,17 @@ The writer does not give coordinates, as in Diagram v1.
 | Desktop | Two fingers on a trackpad, or drag   | Pinch, or Ctrl or Cmd with the wheel | `FIT` and `1:1`, keys `0`, `+`, `-` |
 | Phone   | Drag                                 | Pinch                             | Double tap                    |
 
-- The desktop starts on the whole page (`FIT`), never larger than 1:1. The phone starts on the list; its canvas starts at 1:1 on the first block.
+- Every screen starts on the entry block: centred across, at 1:1, or narrower when the block is wider than the screen (never below 0.75). A block that fits the screen is centred down; a taller one starts with its top under the top corners. `1:1` returns there; `FIT` shows the whole page.
+- The phone starts on the list, scrolled to the entry block; its canvas starts on the entry block.
+- A map of pages (the dev.zyx.tw home) starts on `FIT`.
+
+## Writing a text-heavy page
+
+A report, an analysis or a plan is read, not browsed. Give it one of these 2 shapes, and say where it starts.
+
+1. **One document**: a single `text` block holds the whole page, with headings. Tables and pictures that belong in it follow it as their own blocks, in reading order, in the same column. The page opens on the document.
+2. **A relation map**: an entry block (the conclusion, in a few lines) leads by edges to topic blocks, and each topic leads to its detail blocks. Set `entry` to the entry block. Columns follow the edges: entry, topics, details, left to right; a detail sits beside its topic.
+
+- Do not stack 10 small blocks in one column: that is a document cut into pieces. Merge them into one `text` block, or connect them as a map.
+- A block holds one thing: one topic, one table, one set of numbers. Its `title` names it.
+- Put the entry block first in the list, so a phone reads it first.

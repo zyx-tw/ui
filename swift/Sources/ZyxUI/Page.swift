@@ -207,6 +207,14 @@ public struct Page: Decodable, Equatable, Sendable {
     /// Each block's `id` (or `b<n>`) and `title`, in the order of `blocks`.
     public let names: [BlockName]
     public let edges: [Edge]
+    /// The block id the page names as its start, as written.
+    public let entry: String?
+
+    /// The block a reader starts on: the page's `entry` when it names a block, else the first block.
+    public var start: String? {
+        if let entry, names.contains(where: { $0.id == entry }) { return entry }
+        return names.first?.id
+    }
 
     public init(v: Int = 1, layout: PageLayout = .article, title: String = "", deck: String? = nil, src: String? = nil,
                 blocks: [Block]) {
@@ -218,9 +226,10 @@ public struct Page: Decodable, Equatable, Sendable {
         self.blocks = blocks
         names = blocks.indices.map { BlockName(id: "b\($0 + 1)", title: nil) }
         edges = []
+        entry = nil
     }
 
-    private enum Key: String, CodingKey { case v, layout, title, deck, src, blocks, edges }
+    private enum Key: String, CodingKey { case v, layout, title, deck, src, blocks, edges, entry }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Key.self)
@@ -239,6 +248,7 @@ public struct Page: Decodable, Equatable, Sendable {
             return BlockName(id: id, title: title)
         }
         edges = (try? c.decodeIfPresent([Edge].self, forKey: .edges)) ?? []
+        entry = try? c.decodeIfPresent(String.self, forKey: .entry)
     }
 
     /// The title of the block with this id, for a line that leads to it.

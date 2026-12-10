@@ -46,15 +46,36 @@ describe("place", () => {
   });
   test("widths and heights", () => {
     const w = Object.fromEntries(placed.blocks.map((b) => [b.id, b.w]));
+    // Only a written width or a type with no width of its own is fixed; the
+    // rest fit their content between bounds.
     expect(w).toEqual({
-      goal: 480,
+      goal: undefined,
       net: 640,
-      cost: 320,
+      cost: undefined,
       demo: 800,
-      open: 320,
-      b6: 480,
+      open: undefined,
+      b6: undefined,
     });
+    const text = placed.blocks.find((b) => b.id === "goal")!;
+    expect([text.min, text.max]).toEqual([320, 720]);
     expect(placed.blocks.find((b) => b.id === "demo")!.h).toBe(480);
+  });
+  test("the entry is the first block unless the page names one", () => {
+    expect(placed.entry).toBe("goal");
+    const page = read("edges.json");
+    expect(place({ ...page, entry: "net" }).entry).toBe("net");
+    const wrong = place({ ...page, entry: "nope" });
+    expect(wrong.entry).toBe("goal");
+    expect(wrong.problems).toEqual([
+      'entry "nope" is not a block id on this page; the page opens on its first block.',
+    ]);
+  });
+  test("a relation map: entry, topics, details", () => {
+    const report = place(read("report.json"));
+    expect(report.entry).toBe("summary");
+    expect(Object.fromEntries(report.blocks.map((b) => [b.id, b.col]))).toEqual(
+      { summary: 0, coverage: 1, cost: 1, desks: 2 }
+    );
   });
   test("titles", () => {
     expect(placed.blocks.map((b) => b.title)).toEqual([
