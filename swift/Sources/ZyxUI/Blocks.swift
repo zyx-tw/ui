@@ -1,5 +1,8 @@
 import ImageIO
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 // One view per block type in the page format. They follow the app's DESIGN.md:
 // system text styles, gray fills for content, corners from `Corner`.
@@ -241,47 +244,127 @@ struct WholeImage: View {
     @Environment(\.pageAddress) private var address
     @State private var loaded: LoadedPicture?
     @State private var failed = false
+    /// The height of the scroll view the picture is in, when it is in one.
+    @State private var viewport: CGFloat = 0
+    @State private var opened = false
 
     /// A picture taller than this many times its width is scaled down to it.
     static let tallest: CGFloat = 3
+    /// The tallest a picture grows: this share of the scroll view's height, so a portrait shows whole on one screen.
+    static let screenShare: CGFloat = 0.7
+
+    /// The size a picture of `ratio` (width over height) takes in `width`: its own proportion, never taller than
+    /// `cap` or `tallest` times the width, narrower instead of cut.
+    static func fit(ratio: CGFloat, width: CGFloat, cap: CGFloat?) -> CGSize {
+        let tall = min(cap ?? .infinity, width * tallest)
+        let height = width / ratio
+        return height <= tall ? CGSize(width: width, height: height) : CGSize(width: tall * ratio, height: tall)
+    }
 
     var body: some View {
         if let url = address.picture(src) {
             let known = loaded?.size ?? size
             let ratio = known.map { $0.width / $0.height } ?? 4 / 3
-            // The space is the picture's own proportion, or the cap; the picture fits it from the top left.
-            Color.clear
-                .aspectRatio(max(ratio, 1 / Self.tallest), contentMode: .fit)
-                .frame(maxWidth: .infinity)
-                .overlay(alignment: .topLeading) {
-                    if let loaded {
-                        Image(decorative: loaded.image, scale: 1)
-                            .resizable()
-                            .aspectRatio(ratio, contentMode: .fit)
-                            .clipShape(.rect(cornerRadius: corner))
-                    } else if failed {
-                        Text(alt ?? "")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .padding(Space.medium)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(.fill.quaternary, in: .rect(cornerRadius: corner))
-                    } else {
-                        RoundedRectangle(cornerRadius: corner).fill(.fill.tertiary)
-                    }
+            PictureFrame(ratio: ratio, cap: viewport > 0 ? viewport * Self.screenShare : nil) {
+                if let loaded {
+                    Image(decorative: loaded.image, scale: 1)
+                        .resizable()
+                        .aspectRatio(ratio, contentMode: .fit)
+                        .clipShape(.rect(cornerRadius: corner))
+                        .contentShape(.rect)
+                        .onTapGesture { opened = true }
+                } else if failed {
+                    Text(alt ?? "")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .padding(Space.medium)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(.fill.quaternary, in: .rect(cornerRadius: corner))
+                } else {
+                    RoundedRectangle(cornerRadius: corner).fill(.fill.tertiary)
                 }
-                .task(id: url) {
-                    failed = false
-                    loaded = await LoadedPicture.load(url)
-                    failed = loaded == nil
-                }
-                .accessibilityElement()
-                .accessibilityLabel(alt ?? "")
-                .accessibilityAddTraits(.isImage)
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.bounds(of: .scrollView)?.height ?? 0 } action: { viewport = $0 }
+            .task(id: url) {
+                failed = false
+                loaded = await LoadedPicture.load(url)
+                failed = loaded == nil
+            }
+            .accessibilityElement()
+            .accessibilityLabel(alt ?? "")
+            .accessibilityAddTraits(loaded == nil ? .isImage : [.isImage, .isButton])
+            .accessibilityAction { if loaded != nil { opened = true } }
+            #if os(iOS)
+            .fullScreenCover(isPresented: $opened) {
+                if let loaded { PictureViewer(picture: loaded, alt: alt) }
+            }
+            #else
+            .sheet(isPresented: $opened) {
+                if let loaded { PictureViewer(picture: loaded, alt: alt) }
+            }
+            #endif
         } else if let alt, !alt.isEmpty {
             Text(alt).font(.footnote).foregroundStyle(.secondary)
         }
     }
+}
+
+/// Lays its content out at `WholeImage.fit` of the width it is offered, leading, so a capped picture is narrower,
+/// never cut.
+struct PictureFrame: Layout {
+    let ratio: CGFloat
+    let cap: CGFloat?
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? Control.photoWidth
+        return WholeImage.fit(ratio: ratio, width: width, cap: cap)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for view in subviews { view.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size)) }
+    }
+}
+
+/// A picture on its own, whole, on black: the full screen on the iPhone, a sheet as large as the screen allows on
+/// the Mac. A tap, the close button or Escape closes it.
+struct PictureViewer: View {
+    let picture: LoadedPicture
+    let alt: String?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            Color.black.ignoresSafeArea()
+            Image(decorative: picture.image, scale: 1)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityLabel(alt ?? "")
+                .accessibilityAddTraits(.isImage)
+            Button("Close", systemImage: "xmark") { dismiss() }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .keyboardShortcut(.cancelAction)
+                .padding(Space.medium)
+        }
+        .contentShape(.rect)
+        .onTapGesture { dismiss() }
+        #if os(macOS)
+        .frame(width: Self.mac(picture.size).width, height: Self.mac(picture.size).height)
+        #endif
+    }
+
+    #if os(macOS)
+    /// The picture's own size in points, scaled down to fit 90% of the screen.
+    static func mac(_ pixels: CGSize) -> CGSize {
+        let screen = NSScreen.main?.visibleFrame.size ?? CGSize(width: 1440, height: 900)
+        let scale = NSScreen.main?.backingScaleFactor ?? 2
+        let size = CGSize(width: pixels.width / scale, height: pixels.height / scale)
+        let room = min(1, screen.width * 0.9 / size.width, screen.height * 0.9 / size.height)
+        return CGSize(width: size.width * room, height: size.height * room)
+    }
+    #endif
 }
 
 /// A decoded picture, upright (its EXIF orientation applied), and its size in pixels.

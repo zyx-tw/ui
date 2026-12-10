@@ -117,10 +117,11 @@ How a picture is sized:
 
 1. **Whole, never cut**: the layout fixes a picture's width (the block's, or its cell's in a grid). Its height follows the picture's own proportion. No renderer crops a picture of an `images` block or an `option`.
 2. **Grid**: 1 picture takes the whole width. 2 to 4 go 2 to a row, in equal columns. A row aligns at the top: each picture keeps its own height, and its caption sits right under it. The web puts 1 per row on a screen under 640 px wide.
-3. **Height cap**: a picture taller than 3 times its width (a page-long capture) is scaled down until it is exactly 3 times its cell's width high, and starts at the left of its cell. Nothing fills the space beside it, and nothing is cut. A phone screenshot (about 1 to 2.2) is under the cap and takes the whole width.
+3. **Height cap**: a picture taller than 3 times its width (a page-long capture) is scaled down until it is exactly 3 times its cell's width high, and starts at the left of its cell. Nothing fills the space beside it, and nothing is cut. A phone screenshot (about 1 to 2.2) is under the cap and takes the whole width. In the native apps, a picture in a scrolling view is also never taller than 70% of that view's height, so a portrait shows whole on one screen.
 4. **Size known first**: `width` and `height` are the picture's size in pixels, upright (after its EXIF orientation). With them, a renderer reserves the right space before the picture loads, so the page never moves. dev.zyx.tw fills them in the page tree it serves, from the files stored with the page; a writer leaves them out.
 5. **Size not known**: in a chat reply, or for a picture from a URL, a renderer reserves a 4:3 space, loads the picture, then sets its own proportion once. The page moves at most once per picture.
-6. **Small pictures**: a `card`'s `image` is a square thumbnail. It fills the square and may be cut, since it is a mark, not content.
+6. **Full screen**: in the native apps, a tap on a loaded picture of an `images` block or an `option` opens it alone, whole, on black. A tap, the close button or Escape closes it.
+7. **Small pictures**: a `card`'s `image` is a square thumbnail. It fills the square and may be cut, since it is a mark, not content.
 
 ### Icons
 
