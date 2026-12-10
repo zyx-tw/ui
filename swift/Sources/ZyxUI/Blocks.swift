@@ -3,20 +3,102 @@ import SwiftUI
 // One view per block type in the page format. They follow the app's DESIGN.md:
 // system text styles, gray fills for content, corners from `Corner`.
 
-/// How a `text` block's Markdown is drawn. The app passes its own, so a page reads
-/// like its chat; the default draws inline Markdown only. Pictures never load.
+/// How a `text` block's Markdown is drawn. The app may pass its own, so a page reads
+/// like its chat. The default draws headings, lists, quotes, code and paragraphs,
+/// each with inline bold, italic, code and links, as the web does. Pictures never load.
 public struct MarkdownRenderer: Sendable {
     let draw: @MainActor @Sendable (String) -> AnyView
 
     public init(_ draw: @escaping @MainActor @Sendable (String) -> AnyView) { self.draw = draw }
 
     public static let plain = MarkdownRenderer { md in
-        AnyView(Text(Self.inline(md)).frame(maxWidth: .infinity, alignment: .leading))
+        AnyView(MarkdownBlocks(parts: MarkdownPart.parse(md)).frame(maxWidth: .infinity, alignment: .leading))
     }
 
     static func inline(_ md: String) -> AttributedString {
         (try? AttributedString(markdown: md, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
             ?? AttributedString(md)
+    }
+}
+
+/// The blocks of a text block's Markdown, enough to draw it: no nesting.
+enum MarkdownPart: Equatable {
+    case heading(String)
+    case paragraph(String)
+    case item(marker: String, text: String)
+    case quote(String)
+    case code(String)
+
+    static func parse(_ md: String) -> [MarkdownPart] {
+        var parts: [MarkdownPart] = []
+        var lines: [String] = []
+        var code: [String]?
+        func flush() {
+            let text = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+            if !text.isEmpty { parts.append(.paragraph(text)) }
+            lines = []
+        }
+        for raw in md.split(separator: "\n", omittingEmptySubsequences: false).map(String.init) {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            if line.hasPrefix("```") {
+                if let open = code {
+                    parts.append(.code(open.joined(separator: "\n")))
+                    code = nil
+                } else {
+                    flush()
+                    code = []
+                }
+                continue
+            }
+            if code != nil { code!.append(raw); continue }
+            if line.isEmpty { flush(); continue }
+            if let m = line.wholeMatch(of: /#{1,6}\s+(.+)/) {
+                flush(); parts.append(.heading(String(m.1)))
+            } else if let m = line.wholeMatch(of: /[-*+]\s+(.+)/) {
+                flush(); parts.append(.item(marker: "•", text: String(m.1)))
+            } else if let m = line.wholeMatch(of: /(\d+)[.)]\s+(.+)/) {
+                flush(); parts.append(.item(marker: "\(m.1).", text: String(m.2)))
+            } else if let m = line.wholeMatch(of: />\s?(.*)/) {
+                flush(); parts.append(.quote(String(m.1)))
+            } else {
+                lines.append(line)
+            }
+        }
+        if let open = code { parts.append(.code(open.joined(separator: "\n"))) }
+        flush()
+        return parts
+    }
+}
+
+struct MarkdownBlocks: View {
+    let parts: [MarkdownPart]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.medium) {
+            ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
+                switch part {
+                case .heading(let text):
+                    Text(MarkdownRenderer.inline(text)).font(.headline).padding(.top, Space.small)
+                case .paragraph(let text):
+                    Text(MarkdownRenderer.inline(text))
+                case .item(let marker, let text):
+                    HStack(alignment: .firstTextBaseline, spacing: Space.small) {
+                        Text(marker).monospacedDigit().foregroundStyle(.secondary)
+                        Text(MarkdownRenderer.inline(text))
+                    }
+                case .quote(let text):
+                    Text(MarkdownRenderer.inline(text))
+                        .foregroundStyle(.secondary)
+                        .padding(.leading, Space.medium)
+                        .overlay(alignment: .leading) { Rectangle().fill(.separator).frame(width: 1) }
+                case .code(let text):
+                    ScrollView(.horizontal) {
+                        Text(text).font(.footnote.monospaced()).padding(Space.medium)
+                    }
+                    .background(.fill.tertiary, in: .rect(cornerRadius: Corner.inner))
+                }
+            }
+        }
     }
 }
 
@@ -199,6 +281,9 @@ struct TableView: View {
         }
     }
 
+    /// A cell longer than this, in characters, is prose and wraps (as on the web).
+    static let prose = 16
+
     private func numeric(_ column: Int) -> Bool {
         rows.contains { column < $0.count && { if case .number = $0[column] { true } else { false } }($0) }
     }
@@ -216,7 +301,14 @@ struct TableView: View {
                     ForEach(Array(sorted.enumerated()), id: \.offset) { _, row in
                         GridRow {
                             ForEach(columns.indices, id: \.self) { i in
-                                Text(i < row.count ? row[i].label : "").monospacedDigit()
+                                let label = i < row.count ? row[i].label : ""
+                                // A short cell stays on one line; prose wraps at a readable width.
+                                if label.count > Self.prose {
+                                    Text(label).monospacedDigit().fixedSize(horizontal: false, vertical: true)
+                                        .modifier(CappedWidth(cap: 280))
+                                } else {
+                                    Text(label).monospacedDigit().fixedSize()
+                                }
                             }
                         }
                     }
@@ -250,6 +342,28 @@ struct TableView: View {
         } else {
             label
         }
+    }
+}
+
+/// As wide as its content, up to `cap`; wider content wraps. A horizontal scroll view
+/// offers no width, so a plain `Text` there would be one long line.
+struct CappedWidth: ViewModifier {
+    let cap: CGFloat
+    func body(content: Content) -> some View { CappedLayout(cap: cap) { content } }
+}
+
+struct CappedLayout: Layout {
+    let cap: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let view = subviews.first else { return .zero }
+        let width = min(view.sizeThatFits(.unspecified).width, cap)
+        return view.sizeThatFits(ProposedViewSize(width: width, height: nil))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let view = subviews.first else { return }
+        view.place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: nil))
     }
 }
 
@@ -296,26 +410,46 @@ struct StatsView: View {
         VStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 if index > 0 { Divider() }
-                HStack(spacing: Space.small) {
-                    if let symbol = PageIcon.symbol(item.icon) {
-                        Image(systemName: symbol).foregroundStyle(.secondary).frame(width: Control.icon)
+                // Label and value share a line when they fit; else the value goes under
+                // the label, so neither is squeezed to a sliver.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Space.small) {
+                        label(item).fixedSize()
+                        Spacer(minLength: Space.small)
+                        value(item).fixedSize()
                     }
-                    Text(item.label)
-                    Spacer(minLength: Space.small)
-                    if let progress = item.progress {
-                        ProgressView(value: min(max(progress, 0), 1))
-                            .tint(item.level.map(Color.data) ?? .secondary)
-                            .frame(width: 64)
-                    } else if let level = item.level {
-                        Circle().fill(Color.data(level)).frame(width: Space.small, height: Space.small)
+                    VStack(alignment: .leading, spacing: Space.hairline) {
+                        label(item)
+                        HStack { Spacer(minLength: 0); value(item) }
                     }
-                    Text(item.value).font(.body.weight(.semibold)).monospacedDigit()
                 }
                 .padding(.vertical, Space.medium)
             }
         }
         .padding(.horizontal, Space.large)
         .background(.fill.tertiary, in: .rect(cornerRadius: Corner.bubble))
+    }
+
+    private func label(_ item: Stat) -> some View {
+        HStack(spacing: Space.small) {
+            if let symbol = PageIcon.symbol(item.icon) {
+                Image(systemName: symbol).foregroundStyle(.secondary).frame(width: Control.icon)
+            }
+            Text(item.label)
+        }
+    }
+
+    private func value(_ item: Stat) -> some View {
+        HStack(spacing: Space.small) {
+            if let progress = item.progress {
+                ProgressView(value: min(max(progress, 0), 1))
+                    .tint(item.level.map(Color.data) ?? .secondary)
+                    .frame(width: 64)
+            } else if let level = item.level {
+                Circle().fill(Color.data(level)).frame(width: Space.small, height: Space.small)
+            }
+            Text(item.value).font(.body.weight(.semibold)).monospacedDigit()
+        }
     }
 }
 

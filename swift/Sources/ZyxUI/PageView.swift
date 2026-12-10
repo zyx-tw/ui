@@ -15,6 +15,7 @@ public struct PageView: View {
     public var body: some View {
         Group {
             if page.layout.native {
+                ScrollViewReader { reader in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.section) {
                         ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
@@ -27,6 +28,7 @@ public struct PageView: View {
                                     BlockView(block).frame(maxWidth: .infinity, alignment: .leading)
                                     EdgesOut(page: page, from: page.names[index].id)
                                 }
+                                .id(page.names[index].id)
                             case .options(let options): OptionsRow(options: options)
                             case .table(let columns, let rows, let caption):
                                 TableView(columns: columns, rows: rows, caption: caption, sortable: true)
@@ -36,6 +38,11 @@ public struct PageView: View {
                     // The same margin as the large title above.
                     .padding(.horizontal, Space.large)
                     .padding(.bottom, Space.wide)
+                }
+                // The page opens on its entry block, as the web does.
+                .onAppear {
+                    if let start = page.start, start != page.names.first?.id { reader.scrollTo(start, anchor: .top) }
+                }
                 }
             } else if let web = address.web {
                 WebView(url: web)

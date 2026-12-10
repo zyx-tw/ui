@@ -32,6 +32,10 @@
     "draft": {
       "type": "boolean"
     },
+    "entry": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,64}$"
+    },
     "edges": {
       "type": "array",
       "items": {

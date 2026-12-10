@@ -1,0 +1,53 @@
+{
+  "v": 1,
+  "layout": "article",
+  "title": "Router report",
+  "draft": true,
+  "entry": "summary",
+  "blocks": [
+    {
+      "id": "summary",
+      "type": "text",
+      "title": "Summary",
+      "md": "Buy the **AX3000**. It covers the lab at `-60 dBm` or better, and costs less than the [AX5400](https://example.com/ax5400)."
+    },
+    {
+      "id": "coverage",
+      "type": "text",
+      "title": "Coverage",
+      "md": "Measured at 12 desks, *after* moving the AP to the ceiling."
+    },
+    {
+      "id": "cost",
+      "type": "stats",
+      "title": "Cost",
+      "items": [
+        { "label": "AX3000, one unit", "value": "NT$2,490" },
+        {
+          "label": "AX5400, one unit, with the ceiling mount",
+          "value": "NT$4,990",
+          "level": "high"
+        }
+      ]
+    },
+    {
+      "id": "desks",
+      "type": "table",
+      "title": "Signal by desk",
+      "columns": ["Desk", "dBm", "Note"],
+      "rows": [
+        ["A1", -48, "Next to the AP"],
+        [
+          "C4",
+          -61,
+          "Behind the rack; the weakest desk, still above the -65 dBm line"
+        ]
+      ]
+    }
+  ],
+  "edges": [
+    { "from": "summary", "to": "coverage" },
+    { "from": "summary", "to": "cost" },
+    { "from": "coverage", "to": "desks", "label": "per desk" }
+  ]
+}
