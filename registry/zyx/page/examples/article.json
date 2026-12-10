@@ -47,7 +47,9 @@
         {
           "src": "today-index.png",
           "alt": "The bare file list",
-          "caption": "What a reader sees today"
+          "caption": "What a reader sees today",
+          "width": 1280,
+          "height": 800
         }
       ]
     },

@@ -302,6 +302,14 @@
               },
               "caption": {
                 "type": "string"
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
               }
             }
           }

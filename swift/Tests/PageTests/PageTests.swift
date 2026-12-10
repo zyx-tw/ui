@@ -55,6 +55,18 @@ func names(_ suffix: String) throws -> [String] {
     }
 }
 
+@Test func picturesCarryTheirSize() throws {
+    let page = try JSONDecoder().decode(Page.self, from: fixture("article.json"))
+    let pictures = page.blocks.compactMap { if case .images(let items) = $0 { items } else { nil } }.flatMap { $0 }
+    #expect(pictures.first?.size == CGSize(width: 1280, height: 800))
+    // A size that is not a number drops the size, never the picture.
+    let data = Data(#"{"v":1,"blocks":[{"type":"images","items":[{"src":"a.png","width":"wide","height":0},{"src":"b.png","width":3,"height":2}]}]}"#.utf8)
+    let odd = try JSONDecoder().decode(Page.self, from: data)
+    guard case .images(let items) = odd.blocks.first else { Issue.record("not images"); return }
+    #expect(items[0].size == nil && items[0].src == "a.png")
+    #expect(items[1].size == CGSize(width: 3, height: 2))
+}
+
 @Test func badBlocksAreKept() throws {
     let data = Data(#"{"v":1,"blocks":[{"type":"card"},{"type":"link","url":"javascript:x"},{"type":"stats","items":[]},{"type":"x","a":1}]}"#.utf8)
     let page = try JSONDecoder().decode(Page.self, from: data)

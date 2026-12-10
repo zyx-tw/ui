@@ -35,6 +35,9 @@ const exempt = {
     "frame on a page (use spacing or border-t / border-b)",
     "inline style",
   ],
+  // A picture keeps its own proportion (page SPEC, Pictures): one taller
+  // than the height cap takes a width computed from its size, inline.
+  "registry/zyx/components/page-blocks.tsx": ["inline style"],
   // The GitHub contribution grid is data: one character per day, laid out by
   // inline grid columns and set at the size that makes a week one column.
   "registry/zyx/components/status.tsx": [

@@ -27,7 +27,7 @@ Most pages are one of 3 kinds:
 
 ```kilo
 {"type": "images", "items": [
-  {"src": "today-index.png", "alt": "The bare file list", "caption": "What a reader sees today"}
+  {"src": "today-index.png", "alt": "The bare file list", "caption": "What a reader sees today", "width": 1280, "height": 800}
 ]}
 ```
 
