@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/zyx-tw/ui/compare/v1.0.1...v1.1.0) (2026-12-10)
+
+
+### Features
+
+* **page:** video block, played in place, with a save action ([#37](https://github.com/zyx-tw/ui/issues/37)) ([b2cdb5e](https://github.com/zyx-tw/ui/commit/b2cdb5eda4d9e029d2547d2b4a57e0feeae9f9f9))
+
 ## [1.0.1](https://github.com/zyx-tw/ui/compare/v1.0.0...v1.0.1) (2026-12-10)
 
 
