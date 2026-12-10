@@ -9,3 +9,6 @@ bun.lock
 
 # hand-written docs (preserve ASCII banner / tables)
 *.md
+# Release Please writes these; its JSON is compact.
+.release-please-manifest.json
+CHANGELOG.md
