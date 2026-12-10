@@ -35,6 +35,8 @@ struct VideoView: View {
     @State private var still: LoadedPicture?
     @State private var player: AVPlayer?
     @State private var viewport: CGFloat = 0
+    /// The width the video takes: a capped portrait is narrower than the block, and its caption row follows it.
+    @State private var shown: CGFloat?
 
     var body: some View {
         if let url = address.video(video.src) {
@@ -61,6 +63,7 @@ struct VideoView: View {
                     .clipShape(.rect(cornerRadius: Corner.picture))
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.bounds(of: .scrollView)?.height ?? 0 } action: { viewport = $0 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { shown = $0 }
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(video.alt ?? "")
                 HStack(alignment: .firstTextBaseline, spacing: Space.small) {
@@ -70,6 +73,7 @@ struct VideoView: View {
                     Spacer(minLength: 0)
                     if let saveVideo, saveVideo.takes(url) { SaveVideoButton(url: url, save: saveVideo) }
                 }
+                .frame(width: shown)
             }
             .task(id: url) { still = await first(url) }
             .onDisappear { player?.pause() }
