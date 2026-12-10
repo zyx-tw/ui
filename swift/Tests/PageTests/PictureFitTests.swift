@@ -37,9 +37,9 @@ struct PictureFitTests {
         renderer.proposedSize = ProposedViewSize(width: Self.width, height: nil)
         renderer.scale = 1
         let image = try #require(renderer.cgImage)
-        let drawn = CGFloat(image.width) / CGFloat(image.height)
-        #expect(abs(drawn - ratio) < 0.01, "drawn \(image.width)x\(image.height) for \(pixels)")
-        #expect(CGFloat(image.height) <= Self.cap + 0.5)
-        #expect(CGFloat(image.width) <= Self.width + 0.5)
+        // The bitmap rounds each side up to a whole pixel.
+        let fit = WholeImage.fit(ratio: ratio, width: Self.width, cap: Self.cap)
+        #expect(abs(CGFloat(image.width) - fit.width) < 1, "drawn \(image.width)x\(image.height) for \(pixels)")
+        #expect(abs(CGFloat(image.height) - fit.height) < 1, "drawn \(image.width)x\(image.height) for \(pixels)")
     }
 }
