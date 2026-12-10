@@ -133,6 +133,18 @@ A page is one centered column on a 4px grid, framed by the four corners of the v
 - **Stable gutter**: the site's `<html>` sets `scrollbar-gutter: stable` (one edge), except tool apps that fill the viewport.
 - **Secondary columns fold away on phones**: an aside that does not fit beside its item on a phone is `max-sm:sr-only` rather than wrapping under it.
 - **Rows are exactly their content's height**: a control alone on its row sits in a flex or block box, never in a line box.
+- **A readable line, on any window**: running text (paragraphs, messages, descriptions) stops at `max-w-measure` (72ch: 36 CJK or 72 Latin characters of Maple Mono), even where the column is 1024px. The task audit checks it at 1920px.
+- **Sizes come from one place**: a shared component takes its spacing, sizes, gaps and widths from the tokens, never from a literal (`p-[18px]`, `style={{ width: 640 }}`). A value that differs by screen comes from a breakpoint or a container query in the token or the layout helper, not from the component.
+
+## Input methods
+
+Touch, a pointer, a hardware keyboard and an input method each get handled on purpose, and tested.
+
+- **Enter while composing does not submit**: a field that submits on Enter returns early when `event.isComposing || event.keyCode === 229`. Safari sends the Enter that confirms a CJK candidate with `isComposing` false, and `keyCode` 229 is its only mark.
+- **The field grows with the composed text**: a growing field (`field-sizing-content`) sizes on the text being composed too, before `compositionend`.
+- **Hover is never the only way**: anything a hover shows also shows on focus and on touch.
+- **Touch targets are at least 40px**: enlarge a small control with padding and an equal negative margin.
+- **The software keyboard does not cover the field**: a field fixed to the bottom of the screen sits above the keyboard (`interactive-widget=resizes-content` or the `visualViewport`), and inside the safe area.
 
 ## Lines and optical alignment
 

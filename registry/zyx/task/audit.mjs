@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Measure a rendered page against the zyx contract (ui.zyx.tw DESIGN.md):
-// type scale, four corners, no sideways scroll and copy written for
-// the person using the page.
+// type scale, four corners, no sideways scroll, readable line length and
+// copy written for the person using the page.
 import { parseArgs } from "node:util";
 
 const usage =
@@ -9,6 +9,7 @@ const usage =
 const SIZES = [14, 16, 24, 80];
 const WEIGHTS = [400, 500];
 const VIEWPORTS = [
+  { width: 1920, height: 1080 },
   { width: 1280, height: 800 },
   { width: 390, height: 844 },
   { width: 320, height: 640 },
@@ -27,10 +28,13 @@ const NOTES = [
 // Placeholders name nothing; they must not suggest a value.
 const SUGGESTION =
   /^(?:e\.g\.|eg[:.]|ex[:.]|such as|for example)|例如|比如|範例[:：]/i;
+// The longest line of running text, in em: 38 CJK characters (1.2em each in
+// Maple Mono) or 76 Latin ones. The theme's max-w-measure is 72ch, 36 CJK.
+const LINE_EM = 45.6;
 // Buttons are a verb or two.
 const BUTTON = { words: 3, cjk: 6 };
 
-function measure({ sizes, weights, notes, suggestion, button }) {
+function measure({ sizes, weights, notes, suggestion, button, lineEm }) {
   // The corners sit --gutter in from the viewport, plus --bezel in the TV frame.
   const probe = document.createElement("div");
   probe.style.cssText =
@@ -64,6 +68,8 @@ function measure({ sizes, weights, notes, suggestion, button }) {
   const snippet = (text) => text.replace(/\s+/g, " ").trim().slice(0, 40);
   const type = new Map();
   const copy = new Set();
+  const long = new Map();
+  const range = document.createRange();
   for (const element of document.body.querySelectorAll("*")) {
     if (element.closest("svg, script, style, noscript, [aria-hidden=true]"))
       continue;
@@ -84,6 +90,20 @@ function measure({ sizes, weights, notes, suggestion, button }) {
     if (!sizes.includes(size) || (!emphasis && !weights.includes(weight))) {
       const key = `${size}px/${weight} ${describe(element)}`;
       if (!type.has(key)) type.set(key, snippet(text));
+    }
+    // Running text that wraps: its widest line stays within lineEm.
+    if (!field && !element.closest("pre, code, table")) {
+      for (const node of element.childNodes) {
+        if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim())
+          continue;
+        range.selectNodeContents(node);
+        const rects = [...range.getClientRects()];
+        if (rects.length < 2) continue;
+        const widest = Math.max(...rects.map((rect) => rect.width));
+        const ems = widest / parseFloat(style.fontSize);
+        if (ems > lineEm && !long.has(describe(element)))
+          long.set(describe(element), `${Math.round(ems)}em "${snippet(text)}"`);
+      }
     }
     for (const note of notes)
       if (new RegExp(note.source, note.flags).test(text))
@@ -147,6 +167,7 @@ function measure({ sizes, weights, notes, suggestion, button }) {
   return {
     type: [...type].map(([key, text]) => `${key} "${text}"`),
     copy: [...copy],
+    long: [...long].map(([where, line]) => `${where} ${line}`),
     missing: Object.entries(corners)
       .filter(([, element]) => !element)
       .map(([at]) => at),
@@ -195,11 +216,17 @@ async function audit() {
           })),
           suggestion: { source: SUGGESTION.source, flags: SUGGESTION.flags },
           button: BUTTON,
+          lineEm: LINE_EM,
         });
         if (result.type.length)
           fail("type-scale", where, [
             `only ${SIZES.join("/")}px at weight ${WEIGHTS.join("/")} are legal`,
             ...result.type,
+          ]);
+        if (result.long.length)
+          fail("line-length", where, [
+            `running text wraps wider than ${LINE_EM}em (36 CJK characters); cap it with max-w-measure`,
+            ...result.long,
           ]);
         if (result.missing.length)
           fail("corners", where, [
@@ -234,7 +261,7 @@ async function audit() {
   if (failures.length) process.exitCode = 1;
   else
     console.log(
-      `PASS ${VIEWPORTS.length} viewports: type scale, corners, no sideways scroll, copy`
+      `PASS ${VIEWPORTS.length} viewports: type scale, corners, no sideways scroll, line length, copy`
     );
 }
 

@@ -29,6 +29,9 @@
   --text-caption--line-height: 1.25rem;
   --radius-inner: 0.375rem;
   --radius-control: 0.625rem;
+  /* The longest a line of running text gets (max-w-measure): 36 CJK or 72
+     Latin characters of Maple Mono, on any window width. */
+  --container-measure: 72ch;
   --shadow-window:
     0 12px 32px -8px oklch(0.24 0.012 60 / 18%),
     0 4px 8px -4px oklch(0.24 0.012 60 / 10%);
