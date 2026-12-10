@@ -288,6 +288,10 @@ public struct PageAddress: Sendable, Equatable {
     /// A picture's address: a file stored with the page, or an `https://dev.zyx.tw/` URL. Anything else is nil.
     public func picture(_ src: String) -> URL? {
         if src.hasPrefix("https://dev.zyx.tw/") { return URL(string: src) }
+        // A path on dev.zyx.tw, as a page's Markdown writes its pictures: `/<page>/<file>`.
+        if src.wholeMatch(of: /\/[a-z0-9-]+\/[a-z0-9-]+\.(png|jpg|jpeg|webp|gif|svg)/) != nil {
+            return Self.site.appending(path: String(src.dropFirst()))
+        }
         guard let id, src.wholeMatch(of: /[a-z0-9-]+\.(png|jpg|jpeg|webp|gif|svg)/) != nil else { return nil }
         return Self.site.appending(path: id).appending(path: src)
     }
