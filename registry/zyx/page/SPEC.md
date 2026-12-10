@@ -181,8 +181,8 @@ The writer does not give coordinates, as in Diagram v1.
 2. **Compare pages**: on a `compare` page, a run of `option` blocks without `col` takes one column each, side by side.
 3. **Order**: blocks in a column run top to bottom in list order.
 4. **Width**: a block with `w` is that wide. `images` and `diagram` are 640 and `frame` 800. Every other block is as wide as its content, within bounds: `text` 320 to 720, `table` 320 to 1600, `stats` 320 to 720, the others 240 to 560. A column is as wide as its widest block.
-   - Prose (paragraphs, lists, quotes) stops at a readable measure of 40 characters wide, about 40 CJK characters.
-   - A table cell of 16 characters or fewer stays on one line. A longer cell wraps between 12 and 24 characters wide. A short label column never breaks a word or a CJK label into single characters.
+   - Prose (paragraphs, lists, quotes) stops at a readable measure of 42rem, about 40 CJK characters.
+   - A table cell of 16 characters or fewer stays on one line. A longer cell wraps between 12rem and 24rem wide. A short label column never breaks a word or a CJK label into single characters.
    - A `stats` label and its value share a line when they fit; else the value goes under the label.
 5. **Order to read**: the list order is the order on a phone and on the reading pages. Put blocks in the order a reader should meet them.
 6. **Beside its source**: a block that an edge reaches from a column on its left starts no higher than that block, so a detail sits beside its topic.
