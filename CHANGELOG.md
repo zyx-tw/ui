@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/zyx-tw/ui/compare/v1.0.0...v1.0.1) (2026-12-10)
+
+
+### Bug fixes
+
+* **page:** pictures fit 70% of the screen, tap opens full screen ([#35](https://github.com/zyx-tw/ui/issues/35)) ([644db04](https://github.com/zyx-tw/ui/commit/644db047ac6dfe52aae4d056f2f7fe99a9de5ac0))
+
 ## [1.0.0](https://github.com/zyx-tw/ui/compare/v1.0.0...v1.0.0) (2026-12-10)
 
 
