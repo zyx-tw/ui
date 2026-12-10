@@ -32,6 +32,10 @@ Most pages are one of 3 kinds:
 ```
 
 ```kilo
+{"type": "video", "src": "walkthrough.mp4", "poster": "walkthrough.jpg", "alt": "Opening a page and its reading view", "caption": "A page, opened", "width": 1280, "height": 720, "duration": 12.5}
+```
+
+```kilo
 {"type": "card", "title": "Page format v1", "subtitle": "The spec this page is written in", "icon": "link", "href": "https://ui.zyx.tw/page"}
 ```
 

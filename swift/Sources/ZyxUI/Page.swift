@@ -70,6 +70,49 @@ public struct Picture: Codable, Equatable, Sendable {
     }
 }
 
+/// A video block: one video, whole, played in place (SPEC, Videos).
+public struct Video: Decodable, Equatable, Sendable {
+    public let src: String
+    public let poster: String?
+    public let alt: String?
+    public let caption: String?
+    /// The video's size in pixels, upright, and its length in seconds. dev.zyx.tw fills them in.
+    public let width: Double?
+    public let height: Double?
+    public let duration: Double?
+
+    public init(src: String, poster: String? = nil, alt: String? = nil, caption: String? = nil,
+                width: Double? = nil, height: Double? = nil, duration: Double? = nil) {
+        self.src = src
+        self.poster = poster
+        self.alt = alt
+        self.caption = caption
+        self.width = width
+        self.height = height
+        self.duration = duration
+    }
+
+    private enum Key: String, CodingKey { case src, poster, alt, caption, width, height, duration }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Key.self)
+        src = try c.decode(String.self, forKey: .src)
+        poster = try c.decodeIfPresent(String.self, forKey: .poster)
+        alt = try c.decodeIfPresent(String.self, forKey: .alt)
+        caption = try c.decodeIfPresent(String.self, forKey: .caption)
+        // A size or a length that is not a number only costs the reserved space, never the video.
+        width = try? c.decodeIfPresent(Double.self, forKey: .width)
+        height = try? c.decodeIfPresent(Double.self, forKey: .height)
+        duration = try? c.decodeIfPresent(Double.self, forKey: .duration)
+    }
+
+    /// The size when both sides are known and positive.
+    public var size: CGSize? {
+        guard let width, let height, width > 0, height > 0 else { return nil }
+        return CGSize(width: width, height: height)
+    }
+}
+
 /// `level` colors only a dot or a bar; the value is always written too.
 public enum Level: String, Codable, Sendable { case low, mid, high }
 
@@ -131,6 +174,7 @@ public struct Option: Equatable, Sendable {
 public enum Block: Decodable, Equatable, Sendable {
     case text(md: String)
     case images([Picture])
+    case video(Video)
     case table(columns: [String], rows: [[Cell]], caption: String?)
     case card(title: String, subtitle: String?, value: String?, image: String?, icon: String?, href: String?)
     case stats([Stat])
@@ -159,6 +203,8 @@ public enum Block: Decodable, Equatable, Sendable {
                 self = .text(md: try c.decode(String.self, forKey: .md))
             case "images":
                 self = .images(try Self.some(c.decode([Picture].self, forKey: .items)))
+            case "video":
+                self = .video(try Video(from: decoder))
             case "table":
                 let columns = try Self.some(c.decode([String].self, forKey: .columns))
                 self = .table(columns: columns, rows: try c.decode([[Cell]].self, forKey: .rows),
@@ -330,6 +376,13 @@ public struct PageAddress: Sendable, Equatable {
             return Self.site.appending(path: String(src.dropFirst()))
         }
         guard let id, src.wholeMatch(of: /[a-z0-9-]+\.(png|jpg|jpeg|webp|gif|svg)/) != nil else { return nil }
+        return Self.site.appending(path: id).appending(path: src)
+    }
+
+    /// Where a video's `src` points: a dev.zyx.tw URL, or an MP4 or WebM stored with the page. Nil draws its alt text.
+    public func video(_ src: String) -> URL? {
+        if src.hasPrefix("https://dev.zyx.tw/") { return URL(string: src) }
+        guard let id, src.wholeMatch(of: /[a-z0-9-]+\.(mp4|webm)/) != nil else { return nil }
         return Self.site.appending(path: id).appending(path: src)
     }
 

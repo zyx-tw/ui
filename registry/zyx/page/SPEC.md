@@ -79,6 +79,7 @@ A converter never fails on a body. Renderers draw whatever comes out.
 | --------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
 | `text`    | `md` (string, Markdown)                                                                                | Paragraphs, lists, headings, code, quotes, and inline bold, italic, code and links |
 | `images`  | `items`: 1 to 4 of `{ src, alt?, caption?, width?, height? }`                                          | A grid of pictures, each whole              |
+| `video`   | `src`, `poster?`, `alt?`, `caption?`, `width?`, `height?`, `duration?`                                 | One video, whole, played in place           |
 | `table`   | `columns` (strings), `rows` (arrays of string or number), `caption?`                                   | A table; numbers align right                |
 | `card`    | `title`, `subtitle?`, `value?`, `image?`, `icon?`, `href?`                                             | One row: picture or icon, title and subtitle, value at the end |
 | `stats`   | `items`: 1 to 8 of `{ label, value, icon?, level?, progress? }`                                        | Rows of label and value                     |
@@ -122,6 +123,16 @@ How a picture is sized:
 5. **Size not known**: in a chat reply, or for a picture from a URL, a renderer reserves a 4:3 space, loads the picture, then sets its own proportion once. The page moves at most once per picture.
 6. **Full screen**: in the native apps, a tap on a loaded picture of an `images` block or an `option` opens it alone, whole, on black. A tap, the close button or Escape closes it.
 7. **Small pictures**: a `card`'s `image` is a square thumbnail. It fills the square and may be cut, since it is a mark, not content.
+
+### Videos
+
+- On a page, a `video`'s `src` is a file stored with the page (`[a-z0-9-]+\.(mp4|webm)`) or an `https://dev.zyx.tw/` URL. In a chat reply, only `https://dev.zyx.tw/` URLs. A renderer draws any other value as its `alt` text, or nothing.
+- `poster` is a picture, under the rules of [Pictures](#pictures). Without one, a renderer shows the video's first frame.
+- `width`, `height` and `duration` are the video's size in pixels, upright (after its rotation), and its length in seconds. dev.zyx.tw fills them in the page tree it serves from an MP4 stored with the page; a writer leaves them out.
+- **Sized like a picture**: a video takes the block's whole width and its own proportion, never cut, under the height cap of [Pictures](#pictures) (3 widths, and 70% of the scrolling view in the native apps). A known size reserves the space; an unknown one holds 16:9 until the video's size is known, then settles once.
+- **Plays in place**: the video plays inside the page, with the platform's controls. It never starts by itself; a tap or a click starts it, with its sound.
+- **Save**: every renderer offers to save the file. The native apps save it to Photos on the iPhone (an MP4 only; Photos does not take WebM) and to Downloads on the Mac. The web shares the file where the browser can (on an iPhone, the share sheet offers Save Video), and otherwise opens it.
+- dev.zyx.tw serves a video with `Content-Disposition: inline` and its file name, and answers byte ranges.
 
 ### Icons
 
