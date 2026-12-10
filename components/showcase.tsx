@@ -29,7 +29,9 @@ function Group({
       <div className={enterRow(row)}>
         <SectionTitle id={`${id}-title`} title={title} />
         {description && (
-          <p className="mt-3 text-muted-foreground">{description}</p>
+          <p className="mt-3 max-w-measure text-muted-foreground">
+            {description}
+          </p>
         )}
       </div>
       <div className="mt-5">{children}</div>
@@ -75,7 +77,7 @@ export function Showcase({
                     <span className="font-medium sm:w-40 sm:shrink-0">
                       {item.title}
                     </span>
-                    <span className="text-muted-foreground">
+                    <span className="max-w-measure text-muted-foreground">
                       {item.description}
                     </span>
                   </Link>

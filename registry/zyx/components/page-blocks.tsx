@@ -317,7 +317,7 @@ function Markdown({ md }: { md: string }) {
     <div
       data-slot="page-text"
       // Prose stops at a readable measure; a table or code may go wider.
-      className="flex flex-col gap-4 text-body [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6 [&>:is(p,ul,ol,h2,h3,blockquote)]:max-w-2xl"
+      className="flex flex-col gap-4 text-body [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6 [&>:is(p,ul,ol,h2,h3,blockquote)]:max-w-measure"
     >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}

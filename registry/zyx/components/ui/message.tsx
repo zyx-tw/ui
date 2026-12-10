@@ -3,7 +3,8 @@ import * as React from "react"
 import { cn } from "../../lib/utils"
 
 // A chat transcript: messages stack with 16px between them; an end-aligned
-// message (the user's) sits on the right.
+// message (the user's) sits on the right. A message's content stops at a
+// readable line (max-w-measure), however wide the window.
 function MessageGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -37,7 +38,7 @@ function MessageContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="message-content"
       className={cn(
-        "flex w-full min-w-0 flex-col gap-2 wrap-break-word group-data-[align=end]/message:items-end",
+        "flex w-full max-w-measure min-w-0 flex-col gap-2 wrap-break-word group-data-[align=end]/message:items-end",
         className
       )}
       {...props}
