@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.3](https://github.com/zyx-tw/ui/compare/v1.1.2...v1.1.3) (2026-12-11)
+
+
+### Bug fixes
+
+* **page:** read share support without setting state in an effect ([#51](https://github.com/zyx-tw/ui/issues/51)) ([2297cc4](https://github.com/zyx-tw/ui/commit/2297cc46564640c8212f657426e9786e2a27ae9d)), closes [#46](https://github.com/zyx-tw/ui/issues/46)
+* **page:** save videos without popups or error pages, and link untitled list videos ([#49](https://github.com/zyx-tw/ui/issues/49)) ([e4db150](https://github.com/zyx-tw/ui/commit/e4db150ebc6dda54361de9dcd0ec22288c339df6)), closes [#44](https://github.com/zyx-tw/ui/issues/44) [#45](https://github.com/zyx-tw/ui/issues/45) [#46](https://github.com/zyx-tw/ui/issues/46)
+
 ## [1.1.2](https://github.com/zyx-tw/ui/compare/v1.1.1...v1.1.2) (2026-12-11)
 
 
