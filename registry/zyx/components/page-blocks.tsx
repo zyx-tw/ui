@@ -624,6 +624,8 @@ function VideoBlock({
   )
 }
 
+const noSubscribe = () => () => {}
+
 /**
  * Saves a video: the share sheet with the file where the browser can (an
  * iPhone offers Save Video there), else a link to the file itself. The
@@ -637,10 +639,13 @@ function SaveVideo({ url }: { url: string }) {
   const [busy, setBusy] = React.useState(false)
   const [link, setLink] = React.useState(false)
   const [failed, setFailed] = React.useState(false)
-  // A browser that cannot share files gets the link; known only after mount, so the server and the first render agree.
-  React.useEffect(() => {
-    if (typeof navigator.canShare !== "function") setLink(true)
-  }, [])
+  // A browser that cannot share files gets the link. The server and the first
+  // render assume it can, so both draw the same button.
+  const canShare = React.useSyncExternalStore(
+    noSubscribe,
+    () => typeof navigator.canShare === "function",
+    () => true
+  )
   const name = new URL(url, "https://dev.zyx.tw").pathname.split("/").pop()
   const share = async (ready: globalThis.File) => {
     try {
@@ -683,7 +688,7 @@ function SaveVideo({ url }: { url: string }) {
       setBusy(false)
     }
   }
-  if (link)
+  if (link || !canShare)
     return (
       <Button
         variant="ghost"
