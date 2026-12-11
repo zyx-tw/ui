@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.2](https://github.com/zyx-tw/ui/compare/v1.1.1...v1.1.2) (2026-12-11)
+
+
+### Bug fixes
+
+* **page:** a video keeps the page's margins on a phone ([#43](https://github.com/zyx-tw/ui/issues/43)) ([7fdf385](https://github.com/zyx-tw/ui/commit/7fdf3853d848c20c4ce7e1c4643916ac48474baa))
+* **page:** a video on the web is no taller than 70% of the window, its caption as wide as it ([#41](https://github.com/zyx-tw/ui/issues/41)) ([6cf179b](https://github.com/zyx-tw/ui/commit/6cf179b0f647257c0aa8999a0ec36ae4a984c8e9))
+
+
+### Performance
+
+* **page-canvas:** pan and zoom restyle 2 elements, not every block ([#48](https://github.com/zyx-tw/ui/issues/48)) ([a237fd9](https://github.com/zyx-tw/ui/commit/a237fd97eacf15d1311eaa75cf4c41a915747278))
+
 ## [1.1.1](https://github.com/zyx-tw/ui/compare/v1.1.0...v1.1.1) (2026-12-10)
 
 
