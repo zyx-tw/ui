@@ -1,15 +1,16 @@
-```
-██╗   ██╗██╗   ███████╗██╗   ██╗██╗  ██╗████████╗██╗    ██╗
-██║   ██║██║   ╚══███╔╝╚██╗ ██╔╝╚██╗██╔╝╚══██╔══╝██║    ██║
-██║   ██║██║     ███╔╝  ╚████╔╝  ╚███╔╝    ██║   ██║ █╗ ██║
-██║   ██║██║    ███╔╝    ╚██╔╝   ██╔██╗    ██║   ██║███╗██║
-╚██████╔╝██║██╗███████╗   ██║   ██╔╝ ██╗██╗██║   ╚███╔███╔╝
- ╚═════╝ ╚═╝╚═╝╚══════╝   ╚═╝   ╚═╝  ╚═╝╚═╝╚═╝    ╚══╝╚══╝
-```
+<div align="center">
 
-# ui.zyx.tw
+<h1>ui</h1>
 
-The zyx.tw design system: one base of grayscale tokens and lightweight components on Base UI, served as a shadcn registry.
+<p><strong>The zyx.tw design system: grayscale tokens and Base UI components, served as a shadcn registry.</strong></p>
+
+[![CI](https://img.shields.io/github/actions/workflow/status/zyx-tw/ui/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/zyx-tw/ui/actions)
+[![Live](https://img.shields.io/badge/live-ui.zyx.tw-000000?style=flat-square)](https://ui.zyx.tw)
+[![License](https://img.shields.io/github/license/zyx-tw/ui?style=flat-square)](LICENSE.md)
+
+**English** | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md)
+
+</div>
 
 Every component is our own rewrite that keeps only the variants the zyx.tw apps use and takes every value from the tokens: a terminal look in one monospace face, four type sizes, square corners, two motion durations. The rules behind it live in [`DESIGN.md`](DESIGN.md).
 
@@ -38,7 +39,7 @@ The same names on Apple platforms come from the Swift package `ZyxUI` at the roo
 
 Each platform keeps its own look: ZyxUI follows the app's DESIGN.md (Liquid Glass, system text), the web follows this site's.
 
-## For agents
+## Agent pages
 
 Every page has a Markdown version, and the site describes itself to agents:
 
@@ -46,26 +47,11 @@ Every page has a Markdown version, and the site describes itself to agents:
 - [`/llms.txt`](https://ui.zyx.tw/llms.txt): when to use the registry and how, as an llmstxt.org index
 - [`/agent-instructions.md`](https://ui.zyx.tw/agent-instructions.md): the call order and the rules an agent follows
 
-All three are built from `registry.json` by route handlers under `app/`, so they list exactly what `/r/` serves. The home page links them with a `Link` header (set in `vercel.json`, since the site is a static export) and a `<link rel="alternate">`, and carries JSON-LD.
+All three are built from `registry.json` by route handlers under `app/`, so they list exactly what `/r/` serves. The home page links them with a `Link` header (set in `Caddyfile`, since the site is a static export) and a `<link rel="alternate">`, and carries JSON-LD.
 
-## Tech Stack
+## Add a component
 
-- **Framework**: Next.js 16 (App Router, static export)
-- **Styling**: Tailwind CSS v4, tw-animate-css
-- **Components**: our own, on Base UI
-- **Registry**: shadcn CLI
-- **Package Manager**: Bun
-
-## Getting Started
-
-```bash
-bun install
-bun dev
-```
-
-## Add a Component
-
-The source lives in `registry/zyx/components/ui/`; 
+The source lives in `registry/zyx/components/ui/`.
 
 1. Write `registry/zyx/components/ui/<name>.tsx` (siblings imported relatively)
 2. Register it in `registry.json`
@@ -73,6 +59,30 @@ The source lives in `registry/zyx/components/ui/`;
 4. `bun run build` regenerates `public/r/<name>.json` and checks it builds
 5. Merge to `main`: CI builds the container image and the host serves `main` within a minute
 
+## For AI agents
+
+Facts for coding agents and LLM tools. The rules for changing the code are in [AGENTS.md](AGENTS.md), and the design rules are in [DESIGN.md](DESIGN.md).
+
+- **Summary**: Next.js static site that serves the zyx.tw design system as a shadcn registry, plus the Swift package `ZyxUI` for Apple platforms.
+- **Type**: web
+- **Interfaces**: HTTP `https://ui.zyx.tw`, registry items at `/r/<name>.json`, agent pages `/index.md`, `/llms.txt` and `/agent-instructions.md`, Swift package `ZyxUI`
+- **Install**: `bun install`
+- **Run**: `bun dev`
+- **Verify**: `bun run build` regenerates `public/r/` and fails when an item does not build
+- **Config**: none
+- **Secrets**: none
+- **Limits**: one look, made for the zyx.tw apps: 1 monospace face, 4 type sizes, square corners.
+
+## Development
+
+```sh
+git clone https://github.com/zyx-tw/ui && cd ui
+bun install
+bun run typecheck && bun run lint && bun run format:check && bun run test:page
+```
+
+CI runs the typecheck, lint, Prettier, the token rules, the tests, `swift test` and the build. A merge to main deploys the image.
+
 ## License
 
-[MIT](LICENSE.md): fork it, butcher it, the registry pattern is the gift.
+[MIT](LICENSE.md)
