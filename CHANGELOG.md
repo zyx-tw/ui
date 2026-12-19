@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.0](https://github.com/zyx-tw/ui/compare/v1.2.0...v1.3.0) (2026-12-19)
+
+
+### Features
+
+* add context-menu ([#73](https://github.com/zyx-tw/ui/issues/73)) ([968d0f4](https://github.com/zyx-tw/ui/commit/968d0f41106ea18c833a5430bd4c5d5c3bb8cbc8))
+* **page:** large sharp pictures, and the comparison page rules ([#67](https://github.com/zyx-tw/ui/issues/67)) ([7876dd3](https://github.com/zyx-tw/ui/commit/7876dd334a914760275bfb533b8667f5384d1890))
+* **swift:** draw images pictures sharp, at most half their pixels ([#72](https://github.com/zyx-tw/ui/issues/72)) ([e773ec1](https://github.com/zyx-tw/ui/commit/e773ec11bc904d82d998960e94d8fb8391af42d1)), closes [#69](https://github.com/zyx-tw/ui/issues/69)
+
 ## [1.2.0](https://github.com/zyx-tw/ui/compare/v1.1.3...v1.2.0) (2026-12-19)
 
 
