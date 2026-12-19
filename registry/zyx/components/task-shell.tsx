@@ -24,9 +24,11 @@ export function TaskShell({
   wide?: boolean
   children: React.ReactNode
 }) {
+  // The page grows with its content: the top corners scroll away and the
+  // bottom ones close the page, so nothing fixed sits over the task.
   return (
-    <>
-      <TopCorners fade nav={actions} />
+    <div className="flex min-h-dvh flex-col">
+      <TopCorners scrolls nav={actions} />
       <main
         id="task"
         className={cn(
@@ -50,7 +52,7 @@ export function TaskShell({
         )}
         <div className={cn("mt-20", enterRow(3))}>{children}</div>
       </main>
-      <BottomCorners fade links={<LegalLinks />} />
-    </>
+      <BottomCorners scrolls links={<LegalLinks />} />
+    </div>
   )
 }

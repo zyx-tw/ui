@@ -248,47 +248,6 @@
   }
 }
 /*
- * Page edges under the fixed corners: a 12px blur over the background color,
- * fading over 64px toward the content (corners.tsx draws the element), so the
- * content fades out at the edge. Safari 26 on iPhone draws the page on under
- * its status bar and floating toolbar, and fills those with the color of a
- * fixed element at that edge, but not of one with pointer-events: none. The
- * edge lets clicks through, so an 8px strip on its outer side takes them and
- * gives Safari the color: nothing shows through behind the bars.
- */
-[data-slot="corner-edge"] {
-  background-color: var(--background);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(
-    var(--edge-direction),
-    #000 35%,
-    transparent
-  );
-  mask-image: linear-gradient(var(--edge-direction), #000 35%, transparent);
-}
-[data-slot="corner-edge"]::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  height: 0.5rem;
-  background-color: var(--background);
-  pointer-events: auto;
-}
-[data-slot="corner-edge"][data-edge="top"] {
-  --edge-direction: to bottom;
-}
-[data-slot="corner-edge"][data-edge="top"]::before {
-  top: 0;
-}
-[data-slot="corner-edge"][data-edge="bottom"] {
-  --edge-direction: to top;
-}
-[data-slot="corner-edge"][data-edge="bottom"]::before {
-  bottom: 0;
-}
-
-/*
  * TV frame, opt in with `tv` on <html>: a black bezel around the viewport and
  * a screen with round corners, a soft dark glow at its edge and faint
  * scanlines. The body is the screen: it scrolls inside the bezel, so nothing
@@ -296,8 +255,8 @@
  * black. Safari 26 tints its bars from a fixed element at the top or else the
  * body's background, so the body is placed absolutely with no background, and
  * the screen's grey is a layer of its own under the pond. The frame is one fixed layer
- * above everything that ignores the pointer; the corners and the edge blur
- * move in by the bezel.
+ * above everything that ignores the pointer; the corners move in by the
+ * bezel.
  */
 :root {
   --bezel: 0px;
@@ -348,25 +307,6 @@ html.tv::after {
     rgb(0 0 0 / 0.18) 0 1px,
     transparent 1px 3px
   );
-}
-/*
- * The edge blur is a rectangle. Without the screen's round corners it blurs
- * the black bezel into the page at each corner.
- */
-html.tv [data-slot="corner-edge"] {
-  inset-inline: var(--bezel);
-}
-/* The TV's page scrolls inside the bezel, never under Safari's bars. */
-html.tv [data-slot="corner-edge"]::before {
-  content: none;
-}
-html.tv [data-slot="corner-edge"][data-edge="top"] {
-  top: var(--bezel);
-  border-radius: var(--screen-radius) var(--screen-radius) 0 0;
-}
-html.tv [data-slot="corner-edge"][data-edge="bottom"] {
-  bottom: var(--bezel);
-  border-radius: 0 0 var(--screen-radius) var(--screen-radius);
 }
 /*
  * Loaders (DESIGN.md, Motion), in pixels and in CSS alone so they show
