@@ -89,13 +89,15 @@ function ComposerSend({
 }
 
 // What goes with the message: attachment chips or a reply quote, on a line of
-// its own above the field. A quote takes a line; chips wrap.
+// its own above the field. Chips sit 4px inside the frame, like the send
+// button, so their inner radius nests in its control radius. A quote takes a
+// line, inset like the field's text; chips wrap.
 function ComposerTray({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="composer-tray"
       className={cn(
-        "flex w-full min-w-0 basis-full flex-wrap gap-2 p-1 empty:hidden",
+        "flex w-full min-w-0 basis-full flex-wrap gap-1 empty:hidden [&>[data-slot=reply-quote]]:mx-2 [&>[data-slot=reply-quote]]:my-1",
         className
       )}
       {...props}
