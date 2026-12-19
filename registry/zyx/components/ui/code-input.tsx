@@ -13,6 +13,7 @@ function CodeInput({
   className,
   match,
   onPaste,
+  onChange,
   onValueChange,
   ...props
 }: Omit<React.ComponentProps<typeof Input>, "type"> & {
@@ -40,10 +41,11 @@ function CodeInput({
         event.preventDefault()
         onValueChange?.(found.at(-1) ?? "")
       }}
-      onChange={(event) =>
-        onValueChange?.(event.currentTarget.value.toUpperCase())
-      }
       {...props}
+      onChange={(event) => {
+        onChange?.(event)
+        onValueChange?.(event.currentTarget.value.toUpperCase())
+      }}
     />
   )
 }

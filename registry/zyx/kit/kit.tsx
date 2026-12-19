@@ -31,6 +31,7 @@ import {
   ChoiceCardTitle,
   ChoiceList,
   ChoiceOption,
+  ChoiceQuestion,
 } from "../components/ui/choice-card";
 import { CodeInput } from "../components/ui/code-input";
 import {
@@ -154,6 +155,7 @@ const ui = {
   ChoiceCardTitle,
   ChoiceList,
   ChoiceOption,
+  ChoiceQuestion,
   CodeInput,
   Composer,
   ComposerInput,
