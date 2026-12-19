@@ -5,8 +5,10 @@ import { cn } from "../../lib/utils"
 type AttachmentState = "idle" | "uploading" | "error" | "done"
 
 // A file chip with the inner radius, so it nests 4px inside a control-radius
-// frame (the composer). Its 48px media square sits flush on the left and takes
-// the chip's corners there. Idle (picked, not sent) has a dashed border;
+// frame (the composer). Its 52px media tile, as tall as the two text lines,
+// sits 4px in on every side with the tile radius (inner less 4px), so the
+// corners stay concentric. The outline is drawn inside the chip's edge, so
+// the 4px counts from the edge. Idle (picked, not sent) has a dashed outline;
 // uploading shimmers the name.
 function Attachment({
   className,
@@ -18,7 +20,7 @@ function Attachment({
       data-slot="attachment"
       data-state={state}
       className={cn(
-        "group/attachment flex w-fit max-w-full min-w-48 items-center gap-3 overflow-hidden rounded-inner border border-border pr-4 text-body data-[state=error]:border-destructive data-[state=idle]:border-dashed",
+        "group/attachment flex w-fit max-w-full min-w-48 items-center gap-3 overflow-hidden rounded-inner p-1 pr-4 text-body outline -outline-offset-1 outline-border data-[state=error]:outline-destructive data-[state=idle]:outline-dashed",
         className
       )}
       {...props}
@@ -31,7 +33,7 @@ function AttachmentMedia({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="attachment-media"
       className={cn(
-        "flex size-12 shrink-0 items-center justify-center overflow-hidden bg-muted group-data-[state=error]/attachment:text-destructive [&_svg]:size-4 [&>img]:size-full [&>img]:object-cover",
+        "flex size-13 shrink-0 items-center justify-center overflow-hidden rounded-tile bg-muted group-data-[state=error]/attachment:text-destructive [&_svg]:size-4 [&>img]:size-full [&>img]:object-cover",
         className
       )}
       {...props}

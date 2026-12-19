@@ -21,12 +21,12 @@ function ReplyQuote({
     <blockquote
       data-slot="reply-quote"
       className={cn(
-        "flex w-full max-w-measure min-w-0 items-start gap-2 border-l-2 border-muted-foreground pl-3 text-body",
+        "flex w-full min-w-0 items-start gap-2 border-l-2 border-muted-foreground pl-3 text-body",
         className
       )}
       {...props}
     >
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex max-w-measure min-w-0 flex-1 flex-col">
         <cite className="truncate font-medium not-italic">{author}</cite>
         <span className="line-clamp-2 wrap-break-word text-muted-foreground">
           {children}
@@ -38,7 +38,7 @@ function ReplyQuote({
           data-slot="reply-quote-dismiss"
           aria-label="Cancel reply"
           onClick={onDismiss}
-          className="-my-2 -mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-inner text-muted-foreground transition-[color,background-color] duration-state outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-4"
+          className="-my-2 inline-flex size-10 shrink-0 items-center justify-center rounded-inner text-muted-foreground transition-[color,background-color] duration-state outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-4"
         >
           <XIcon />
         </button>
