@@ -61,16 +61,18 @@ Five sizes by role, the same on phones and desktops. Tailwind's own sizes are cl
 
 ### Corners, frames and shadow
 
-One corner radius for every box, so a button, a field and the menu it opens share their corners. `tokens:check` rejects any other `rounded-*` and any border-radius literal.
+Three radii on one ladder, nested: a box inside another box takes the outer radius less the gap between them, so their corners stay concentric. `tokens:check` rejects any other `rounded-*` and any border-radius literal.
 
-| Utility           | Radius | Use                                                                                  |
-| ----------------- | ------ | ------------------------------------------------------------------------------------ |
-| `rounded-control` | 10px   | Every box: buttons, fields, toggles, windows, code blocks, skeletons, calendar days  |
-| `rounded-inner`   | 6px    | A row inside a window, concentric with it (10px less the window's 4px padding); the checkbox |
-| `rounded-full`    | pill   | Switches, sliders, progress, badges, avatars, the active tab                         |
+| Utility           | Radius | Use                                                                                                   |
+| ----------------- | ------ | ----------------------------------------------------------------------------------------------------- |
+| `rounded-window`  | 26px   | A padded window: the choice card (its 10px rows 16px in), dialogs and alert dialogs                   |
+| `rounded-control` | 14px   | Every other box: buttons, fields, toggles, menus and popovers, bubbles, code blocks, skeletons, calendar days |
+| `rounded-inner`   | 10px   | A box 4px inside a control-radius box: menu rows, the composer's send button and chips, the checkbox (14px less 4px) |
+| `rounded-full`    | pill   | Switches, sliders, progress, badges, avatars, reactions, the active tab                                |
 
-`--radius` is 10px for libraries that read it. `rounded-none` clears a radius a library sets.
+`--radius` is 14px for libraries that read it. `rounded-none` clears a radius a library sets.
 
+- **Nest by the gap**: put a box 4px inside a control box and give it `rounded-inner`; a window whose inner rows sit 16px in takes `rounded-window`, and a dialog, padded wider, takes the same. A thumbnail at the edge of a chip sits flush and takes the chip's corners rather than a radius of its own.
 - **Frames are a 1px line**: `FrameEdges` draws the outline of every window and field as a 1px line in its text color, `inset: 0` on the parent, with `border-radius: inherit`, so a component sets its radius once on itself. A sheet draws the one vertical edge that faces the page (`FrameSide`).
 - **Who draws one**: every layer-2 window, every field (input, textarea, input group, select and combobox triggers, the command input) and the outline button.
 - **Colors**: windows `border`, fields `input`; focus turns a field's line to `ring` (the text color), invalid to `destructive`; the outline button lights to `foreground` on hover.
