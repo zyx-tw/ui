@@ -830,7 +830,7 @@ const DEMOS: Record<string, React.ReactNode> = {
         tabIndex={0}
         className="flex h-40 w-full max-w-md items-center justify-center rounded-control bg-muted text-muted-foreground"
       >
-        Right click or long press here
+        Files
       </ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuItem>New folder</ContextMenuItem>
