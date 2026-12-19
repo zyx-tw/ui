@@ -19,6 +19,11 @@ on:
       - "registry/zyx/page/**"
       - ".github/workflows/swift.yml"
 
+# One run per ref: a newer push cancels the older run, so main keeps only its latest.
+concurrency:
+  group: swift-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # ZyxUI, the SwiftUI side: the page fixtures decode and convert as on the web, and it builds for iOS.
   swift:
