@@ -54,7 +54,7 @@ export default function RootLayout({
       // when a page gains or loses its scrollbar; one edge only, so the left
       // corners stay 20px from the window's edge.
       className={cn(
-        "[scrollbar-gutter:stable] antialiased",
+        "scroll-pt-12 [scrollbar-gutter:stable] antialiased",
         fontVariables,
         "font-sans"
       )}
