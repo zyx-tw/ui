@@ -15,8 +15,10 @@ import { Button } from "./ui/button"
 import { Spinner } from "./ui/spinner"
 
 /** "Delete" → "Deleting…", "Revoke access" → "Revoking access…". Pass
- * pendingLabel for a verb this gets wrong ("Run"). */
+ * pendingLabel for a verb this gets wrong ("Run"). A verb that is not
+ * English ("刪除") only gets the ellipsis: "刪除…". */
 function gerund(verb: string) {
+  if (!/^[a-z]/i.test(verb)) return `${verb}…`
   const [first = verb, ...rest] = verb.split(" ")
   const base = /[^e]e$/i.test(first) ? first.slice(0, -1) : first
   return [`${base}ing`, ...rest].join(" ") + "…"
@@ -34,6 +36,8 @@ type ConfirmDialogProps = {
   confirmLabel: string
   /** Shown while onConfirm runs; defaults to the verb + "ing…". */
   pendingLabel?: string
+  /** The button that backs out; "Cancel" by default. */
+  cancelLabel?: string
   /** destructive for what cannot be undone, default for the rest. */
   variant?: "destructive" | "default"
   /** Runs while both buttons are locked. Resolve to close; throw to stay
@@ -50,6 +54,7 @@ function ConfirmDialog({
   title,
   confirmLabel,
   pendingLabel = gerund(confirmLabel),
+  cancelLabel = "Cancel",
   variant = "destructive",
   onConfirm,
 }: ConfirmDialogProps) {
@@ -88,7 +93,9 @@ function ConfirmDialog({
           <AlertDialogTitle className="wrap-anywhere">{title}</AlertDialogTitle>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>
+            {cancelLabel}
+          </AlertDialogCancel>
           <Button variant={variant} disabled={pending} onClick={confirm}>
             {pending && <Spinner />}
             {pending ? pendingLabel : confirmLabel}

@@ -7,6 +7,7 @@ import {
   ChevronsUpDownIcon,
   Trash2Icon,
   FileTextIcon,
+  KeyRoundIcon,
   PlusIcon,
   SearchIcon,
   SendIcon,
@@ -308,6 +309,7 @@ function ErrorStateDemo() {
         offline={offline}
         onRetry={() => setOffline((value) => !value)}
       />
+      <ErrorState text="無法載入應用" retryLabel="重試" onRetry={() => {}} />
     </div>
   );
 }
@@ -339,6 +341,7 @@ function EmptyStateDemo() {
           <TableEmpty noun="projects" query={query} colSpan={2} />
         </TableBody>
       </Table>
+      <EmptyState text="尚無紀錄" />
     </div>
   );
 }
@@ -1079,6 +1082,13 @@ const DEMOS: Record<string, React.ReactNode> = {
         variant="default"
         onConfirm={wait}
       />
+      <ConfirmDialog
+        trigger={<Button variant="outline">刪除</Button>}
+        title="刪除這筆紀錄？"
+        confirmLabel="刪除"
+        cancelLabel="取消"
+        onConfirm={wait}
+      />
     </div>
   ),
   "empty-state": <EmptyStateDemo />,
@@ -1114,6 +1124,16 @@ const DEMOS: Record<string, React.ReactNode> = {
         bunx shadcn@latest add @zyx/copy-button
       </code>
       <CopyButton value="bunx shadcn@latest add @zyx/copy-button" />
+      <CopyButton
+        size="default"
+        variant="outline"
+        label="複製 API key"
+        copiedLabel="已複製"
+        icon={<KeyRoundIcon />}
+        value="sk-demo"
+      >
+        API key
+      </CopyButton>
     </div>
   ),
   "section-title": <SectionTitle title="Components" />,
