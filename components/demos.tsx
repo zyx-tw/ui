@@ -751,7 +751,7 @@ const DEMOS: Record<string, React.ReactNode> = {
     </ChartContainer>
   ),
   frame: (
-    <Frame label="ENDERCHEST" detail="14K/s" className="w-full max-w-md">
+    <Frame label="ALPHA" detail="14K/s" className="w-full max-w-md">
       CPU 27 MEM 45 DSK 2 TMP 42
     </Frame>
   ),
