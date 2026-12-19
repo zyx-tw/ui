@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1](https://github.com/zyx-tw/ui/compare/v1.3.0...v1.3.1) (2026-12-19)
+
+
+### Bug fixes
+
+* **composer:** one left and right line, and a 4px-inset media tile in the attachment chip ([#78](https://github.com/zyx-tw/ui/issues/78)) ([e55c8b5](https://github.com/zyx-tw/ui/commit/e55c8b5f248ce5f56c6b4df031c6547065db2914))
+* **confirm-dialog:** wrap a long title anywhere ([#81](https://github.com/zyx-tw/ui/issues/81)) ([b0ae692](https://github.com/zyx-tw/ui/commit/b0ae692bd2d94e2f41d44992bcf2fc6fa48a6936))
+
 ## [1.3.0](https://github.com/zyx-tw/ui/compare/v1.2.0...v1.3.0) (2026-12-19)
 
 
