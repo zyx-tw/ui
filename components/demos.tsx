@@ -33,6 +33,10 @@ import {
 import { Avatar, AvatarFallback } from "@/registry/zyx/components/ui/avatar";
 import { ConfirmDialog } from "@/registry/zyx/components/confirm-dialog";
 import { EmptyState, TableEmpty } from "@/registry/zyx/components/empty-state";
+import { ErrorState } from "@/registry/zyx/components/error-state";
+import { CopyButton } from "@/registry/zyx/components/ui/copy-button";
+import { Stat, StatList } from "@/registry/zyx/components/ui/stat";
+import { StatusDot } from "@/registry/zyx/components/ui/status-dot";
 import { DiagramFigure } from "@/registry/zyx/components/figure-diagram";
 import { DialFigure } from "@/registry/zyx/components/figure-dial";
 import { LessonFigure } from "@/registry/zyx/components/figure-lesson";
@@ -287,6 +291,19 @@ function ComboboxDemo() {
 }
 
 const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 1000));
+
+function ErrorStateDemo() {
+  const [offline, setOffline] = useState(false);
+  return (
+    <div className="flex w-full max-w-md flex-col items-center gap-5">
+      <ErrorState
+        noun="machines"
+        offline={offline}
+        onRetry={() => setOffline((value) => !value)}
+      />
+    </div>
+  );
+}
 
 function EmptyStateDemo() {
   const [query, setQuery] = useState("");
@@ -1042,6 +1059,40 @@ const DEMOS: Record<string, React.ReactNode> = {
     </div>
   ),
   "empty-state": <EmptyStateDemo />,
+  "error-state": <ErrorStateDemo />,
+  stat: (
+    <StatList className="max-w-md">
+      <Stat label="Balance" value="NT$ 12,480" />
+      <Stat label="Receipts this month" value="23" />
+      <Stat label="Storage" value="786 MB">
+        <Progress value={79} aria-label="Storage" className="w-20" />
+      </Stat>
+    </StatList>
+  ),
+  "status-dot": (
+    <StatList className="max-w-md">
+      <Stat label="api" value="Running">
+        <StatusDot level="low" label="Running" />
+      </Stat>
+      <Stat label="worker" value="Slow">
+        <StatusDot level="mid" label="Slow" />
+      </Stat>
+      <Stat label="mail" value="Failing">
+        <StatusDot level="high" label="Failing" />
+      </Stat>
+      <Stat label="backup" value="Stopped">
+        <StatusDot label="Stopped" />
+      </Stat>
+    </StatList>
+  ),
+  "copy-button": (
+    <div className="flex w-full max-w-md items-center gap-3">
+      <code className="min-w-0 flex-1 truncate rounded-control bg-muted px-3 py-2 text-caption">
+        bunx shadcn@latest add @zyx/copy-button
+      </code>
+      <CopyButton value="bunx shadcn@latest add @zyx/copy-button" />
+    </div>
+  ),
   "section-title": <SectionTitle title="Components" />,
   "sign-in-button": (
     <div className="flex flex-col items-center gap-3">

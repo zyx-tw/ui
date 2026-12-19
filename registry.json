@@ -681,6 +681,7 @@
         "https://ui.zyx.tw/r/utils.json",
         "https://ui.zyx.tw/r/badge.json",
         "https://ui.zyx.tw/r/progress.json",
+        "https://ui.zyx.tw/r/stat.json",
         "https://ui.zyx.tw/r/table.json",
         "https://ui.zyx.tw/r/button.json"
       ],
@@ -1086,10 +1087,10 @@
       "description": "One sentence and the next step when a list or a search has no rows, with a table row variant.",
       "author": "zyx1121 (https://github.com/zyx1121)",
       "categories": ["block", "feedback"],
-      "docs": "Use when: A list, table or search with no rows: one sentence and the next step.\nNot for: Errors and missing pages; use status-page.\nGuide: https://ui.zyx.tw/empty-state.md",
+      "docs": "Use when: A list, table or search with no rows: one sentence and the next step.\nNot for: Failed loads; use error-state. Missing pages; use status-page.\nGuide: https://ui.zyx.tw/empty-state.md",
       "meta": {
         "useWhen": "A list, table or search with no rows: one sentence and the next step.",
-        "notFor": "Errors and missing pages; use status-page.",
+        "notFor": "Failed loads; use error-state. Missing pages; use status-page.",
         "related": ["table", "status-page"]
       },
       "registryDependencies": [
@@ -1102,6 +1103,27 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "error-state",
+      "type": "registry:block",
+      "title": "Error State",
+      "description": "The outcome in a few words and Retry when a list or a panel failed to load, or the browser is offline.",
+      "author": "zyx1121 (https://github.com/zyx1121)",
+      "categories": ["block", "feedback"],
+      "docs": "Use when: A list or a panel whose data failed to load, or the browser is offline: the outcome and Retry.\nNot for: A failed action; use a toast (sonner). A whole page that failed; use status-page.\nGuide: https://ui.zyx.tw/error-state.md",
+      "meta": {
+        "useWhen": "A list or a panel whose data failed to load, or the browser is offline: the outcome and Retry.",
+        "notFor": "A failed action; use a toast (sonner). A whole page that failed; use status-page.",
+        "related": ["empty-state", "status-page", "sonner"]
+      },
+      "files": [
+        {
+          "path": "registry/zyx/components/error-state.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "registryDependencies": ["https://ui.zyx.tw/r/button.json"]
     },
     {
       "name": "sign-in-button",
@@ -1329,6 +1351,72 @@
         }
       ],
       "registryDependencies": ["https://ui.zyx.tw/r/utils.json"]
+    },
+    {
+      "name": "stat",
+      "type": "registry:ui",
+      "title": "Stat",
+      "description": "Label and value rows between dividers, values in tabular digits, with room for a mark.",
+      "author": "zyx1121 (https://github.com/zyx1121)",
+      "categories": ["content"],
+      "docs": "Use when: A few labeled numbers: a balance, a count, a size, each on its own row.\nNot for: A table of many rows with several columns; use table.\nGuide: https://ui.zyx.tw/stat.md",
+      "meta": {
+        "useWhen": "A few labeled numbers: a balance, a count, a size, each on its own row.",
+        "notFor": "A table of many rows with several columns; use table.",
+        "related": ["progress", "status-dot", "glyph-chart"]
+      },
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/zyx/components/ui/stat.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["https://ui.zyx.tw/r/utils.json"]
+    },
+    {
+      "name": "status-dot",
+      "type": "registry:ui",
+      "title": "Status Dot",
+      "description": "An 8px dot whose color is a state, labeled for a screen reader.",
+      "author": "zyx1121 (https://github.com/zyx1121)",
+      "categories": ["feedback"],
+      "docs": "Use when: A row's live state at a glance: running, warning, failing.\nNot for: A state that needs a word on the page; use badge.\nGuide: https://ui.zyx.tw/status-dot.md",
+      "meta": {
+        "useWhen": "A row's live state at a glance: running, warning, failing.",
+        "notFor": "A state that needs a word on the page; use badge.",
+        "related": ["badge", "stat"]
+      },
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/zyx/components/ui/status-dot.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["https://ui.zyx.tw/r/utils.json"]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy Button",
+      "description": "Copies a value; the icon turns into a check and the label says Copied for 2 seconds.",
+      "author": "zyx1121 (https://github.com/zyx1121)",
+      "categories": ["control"],
+      "docs": "Use when: Copying a command, a link or a name from the page, also when the value has to be fetched first.\nNot for: Sharing to another app; use the share sheet.\nGuide: https://ui.zyx.tw/copy-button.md",
+      "meta": {
+        "useWhen": "Copying a command, a link or a name from the page, also when the value has to be fetched first.",
+        "notFor": "Sharing to another app; use the share sheet.",
+        "related": ["button", "input-group"]
+      },
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "registry/zyx/components/ui/copy-button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["https://ui.zyx.tw/r/button.json"]
     },
     {
       "name": "bubble",

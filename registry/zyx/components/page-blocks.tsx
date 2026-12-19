@@ -25,6 +25,7 @@ import { cn } from "../lib/utils"
 import { Badge } from "./ui/badge"
 import { Button } from "./ui/button"
 import { Progress } from "./ui/progress"
+import { Stat, StatList } from "./ui/stat"
 import {
   Table,
   TableBody,
@@ -862,7 +863,7 @@ function Card({ block, resolve }: { block: Block; resolve: ResolvePicture }) {
 
 function Stats({ items }: { items: Record<string, unknown>[] }) {
   return (
-    <dl data-slot="page-stats" className="flex flex-col">
+    <StatList data-slot="page-stats">
       {items.slice(0, 8).map((item, i) => {
         const level = opt(item.level)
         const progress =
@@ -870,36 +871,33 @@ function Stats({ items }: { items: Record<string, unknown>[] }) {
             ? Math.min(Math.max(item.progress, 0), 1)
             : undefined
         return (
-          // Label and value share a line when they fit; else the value
-          // moves under the label. Neither is squeezed to a sliver.
-          <div
+          <Stat
             key={i}
-            className="flex flex-wrap items-center gap-x-6 gap-y-1 border-b border-border py-3 last:border-b-0"
+            label={
+              <>
+                <Icon name={item.icon} className="text-muted-foreground" />
+                {str(item.label)}
+              </>
+            }
+            value={str(item.value)}
           >
-            <dt className="flex flex-auto items-center gap-3">
-              <Icon name={item.icon} className="text-muted-foreground" />
-              {str(item.label)}
-            </dt>
-            <dd className="ml-auto flex items-center gap-3 tabular-nums">
-              {progress !== undefined && (
-                <Progress
-                  value={progress * 100}
-                  aria-label={str(item.label)}
-                  className={cn("w-20", level && LEVEL_BAR[level])}
-                />
-              )}
-              {level && progress === undefined && (
-                <span
-                  className={cn("size-2 rounded-full", LEVEL[level])}
-                  aria-hidden
-                />
-              )}
-              {str(item.value)}
-            </dd>
-          </div>
+            {progress !== undefined && (
+              <Progress
+                value={progress * 100}
+                aria-label={str(item.label)}
+                className={cn("w-20", level && LEVEL_BAR[level])}
+              />
+            )}
+            {level && progress === undefined && (
+              <span
+                className={cn("size-2 rounded-full", LEVEL[level])}
+                aria-hidden
+              />
+            )}
+          </Stat>
         )
       })}
-    </dl>
+    </StatList>
   )
 }
 
