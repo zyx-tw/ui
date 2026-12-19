@@ -8,9 +8,13 @@ import { Button } from "./button"
 // Copies a value: a command, a token's name, a link. The icon turns into a
 // check for 2 seconds and the label says "Copied". value may be a function
 // that returns a promise: the clipboard write starts inside the click, as
-// Safari requires, and waits for the text.
+// Safari requires, and waits for the text. A site in another language passes
+// its own label and copiedLabel; icon replaces the copy icon (a key, a
+// terminal) and the check still shows once copied.
 function CopyButton({
   label = "Copy",
+  copiedLabel = "Copied",
+  icon,
   value,
   onError,
   variant = "ghost",
@@ -22,6 +26,8 @@ function CopyButton({
   "onClick" | "value" | "onError"
 > & {
   label?: string
+  copiedLabel?: string
+  icon?: React.ReactNode
   value: string | (() => string | Promise<string>)
   onError?: (error: unknown) => void
 }) {
@@ -51,7 +57,7 @@ function CopyButton({
     )
   }
 
-  const shown = copied ? "Copied" : label
+  const shown = copied ? copiedLabel : label
   return (
     <Button
       data-slot="copy-button"
@@ -62,10 +68,11 @@ function CopyButton({
       onClick={copy}
       {...props}
     >
-      {copied ? <CheckIcon /> : <CopyIcon />}
-      {size !== "icon" && (children ? (copied ? "Copied" : children) : shown)}
+      {copied ? <CheckIcon /> : (icon ?? <CopyIcon />)}
+      {size !== "icon" &&
+        (children ? (copied ? copiedLabel : children) : shown)}
       <span className="sr-only" aria-live="polite">
-        {copied ? "Copied" : ""}
+        {copied ? copiedLabel : ""}
       </span>
     </Button>
   )
