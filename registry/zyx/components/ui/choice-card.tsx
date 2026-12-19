@@ -26,7 +26,7 @@ function ChoiceCard({
       <section
         data-slot="choice-card"
         className={cn(
-          "relative flex w-full min-w-0 flex-col rounded-control bg-background shadow-window",
+          "relative flex w-full min-w-0 flex-col rounded-window bg-background shadow-window",
           className
         )}
         {...props}
