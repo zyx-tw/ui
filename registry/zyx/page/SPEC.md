@@ -228,7 +228,7 @@ The writer does not give coordinates, as in Diagram v1.
 
 ## Comparison pages
 
-A page that puts pictures side by side to judge is read in a glance: the pictures carry it. It is a `compare` page, or any page with an `images` block of 2 or more that is not a report. A report is one document (a single `text` block with 2 or more headings, as in [Writing a text-heavy page](#writing-a-text-heavy-page)); its pictures may sit side by side without the limits on words.
+A page that puts pictures side by side to judge is read in a glance: the pictures carry it. It is a `compare` page, or any page with an `images` block of 2 or more that is not a report. A report takes one of the 2 shapes of [Writing a text-heavy page](#writing-a-text-heavy-page): one document (a `text` block with 2 or more headings) or a relation map (blocks joined by edges). Its pictures may sit side by side without the limits on words.
 
 - **Large and sharp**: capture at 2x density, and only the part that changed, close up. A whole window made small shows nothing.
 - **Few words**: 1 sentence with the conclusion, and 1 line under each picture. How a picture was taken (the browser, its version, the window size, the tool) goes in the issue, not on the page.
@@ -241,7 +241,7 @@ dev.zyx.tw refuses a write (`write`, `edit`, or `put` of a picture the page show
 | A picture of an `images` block, on any page | At least 1200 px wide; 780 for a phone capture (taller than wide, or 1 to 3 times a 360 to 440 px screen) |
 | Text outside titles and captions, on a comparison page | At most 40 words: a CJK character or a Latin word is 1; Markdown headings are titles |
 | A caption, on a comparison page | At most 20 words: 1 line on a phone |
-| 2 pictures of the same size on a page | Not the same: more than 1 pixel in 10,000 differs beyond compression noise, compared at most 1024 px wide |
+| 2 pictures of the same size on a page | Not the same: more than 1 pixel in 10,000 differs beyond compression noise, or the whole picture differs by a shade (a mean of 2.5 levels per channel), compared at most 1024 px wide |
 
 Two things on a comparison page are warnings, not refusals: a picture in the proportion of a whole window (a desktop 16:10 to 16:9 at 1200 px or wider, or a phone screen), and words about how a picture was taken (a browser and its version, `viewport`, a window size).
 
