@@ -118,7 +118,7 @@ How a picture is sized:
 
 1. **Whole, never cut**: the layout fixes a picture's width (the block's, or its cell's in a grid). Its height follows the picture's own proportion. No renderer crops a picture of an `images` block or an `option`.
 2. **Grid**: 1 picture takes the whole width. 2 to 4 go 2 to a row, in equal columns. A row aligns at the top: each picture keeps its own height, and its caption sits right under it, on 1 line. The web puts 1 per row on a screen under 640 px wide.
-3. **Sharp**: a picture shows no wider than half its pixels, so a 2x screen draws it sharp. A picture under 780 px wide (an old 1x capture) may show at up to its own width, at most 390 px.
+3. **Sharp**: a picture of an `images` block shows no wider than half its pixels, so a 2x screen draws it sharp. A picture under 780 px wide (an old 1x capture) may show at up to its own width, at most 390 px.
 4. **Height cap**: a picture taller than 3 times its width (a page-long capture) is scaled down until it is exactly 3 times its cell's width high, and starts at the left of its cell. Nothing fills the space beside it, and nothing is cut. A phone screenshot (about 1 to 2.2) is under the cap and takes the whole width. In the native apps, a picture in a scrolling view is also never taller than 70% of that view's height, so a portrait shows whole on one screen.
 5. **Size known first**: `width` and `height` are the picture's size in pixels, upright (after its EXIF orientation). With them, a renderer reserves the right space before the picture loads, so the page never moves. dev.zyx.tw fills them in the page tree it serves, from the files stored with the page; a writer leaves them out.
 6. **Size not known**: in a chat reply, or for a picture from a URL, a renderer reserves a 4:3 space, loads the picture, then sets its own proportion once. The page moves at most once per picture.
@@ -228,23 +228,22 @@ The writer does not give coordinates, as in Diagram v1.
 
 ## Comparison pages
 
-A page that puts pictures side by side (an `images` block of 2 or more, or a `compare` page) is read in a glance: the pictures carry it.
+A page that puts pictures side by side to judge is read in a glance: the pictures carry it. It is a `compare` page, or any page with an `images` block of 2 or more that is not a report. A report is one document (a single `text` block with 2 or more headings, as in [Writing a text-heavy page](#writing-a-text-heavy-page)); its pictures may sit side by side without the limits on words.
 
 - **Large and sharp**: capture at 2x density, and only the part that changed, close up. A whole window made small shows nothing.
 - **Few words**: 1 sentence with the conclusion, and 1 line under each picture. How a picture was taken (the browser, its version, the window size, the tool) goes in the issue, not on the page.
 - **Only differences**: 2 pictures that look the same say nothing. Show the one, or capture where they differ.
 
-dev.zyx.tw refuses a write (`write`, `edit`, or `put` of a picture the page shows) that breaks these, says why and stores nothing:
+dev.zyx.tw refuses a write (`write`, `edit`, or `put` of a picture the page shows) that breaks these, says why and stores nothing. An `edit` of an older page is refused only for what it adds or makes worse.
 
 | Rule | Limit |
 | --- | --- |
 | A picture of an `images` block, on any page | At least 1200 px wide; 780 for a phone capture (taller than wide, or 1 to 3 times a 360 to 440 px screen) |
 | Text outside titles and captions, on a comparison page | At most 40 words: a CJK character or a Latin word is 1; Markdown headings are titles |
-| A caption, on a comparison page | At most 30 words |
-| Capture words, on a comparison page | None: `截圖：`, a browser and version, `viewport`, a window size such as `1440 寬` or `1280×800` |
-| 2 pictures of the same size on a page | Not the same: more than 1 pixel in 100,000 differs beyond compression noise |
+| A caption, on a comparison page | At most 20 words: 1 line on a phone |
+| 2 pictures of the same size on a page | Not the same: more than 1 pixel in 10,000 differs beyond compression noise, compared at most 1024 px wide |
 
-A picture in the proportion of a whole window (a desktop 16:10 to 16:9 at 1200 px or wider, or a phone screen) on a comparison page is a warning, not a refusal.
+Two things on a comparison page are warnings, not refusals: a picture in the proportion of a whole window (a desktop 16:10 to 16:9 at 1200 px or wider, or a phone screen), and words about how a picture was taken (a browser and its version, `viewport`, a window size).
 
 ## Writing a text-heavy page
 
