@@ -117,12 +117,13 @@ Every block may also carry these fields. None of them changes what the block dra
 How a picture is sized:
 
 1. **Whole, never cut**: the layout fixes a picture's width (the block's, or its cell's in a grid). Its height follows the picture's own proportion. No renderer crops a picture of an `images` block or an `option`.
-2. **Grid**: 1 picture takes the whole width. 2 to 4 go 2 to a row, in equal columns. A row aligns at the top: each picture keeps its own height, and its caption sits right under it. The web puts 1 per row on a screen under 640 px wide.
-3. **Height cap**: a picture taller than 3 times its width (a page-long capture) is scaled down until it is exactly 3 times its cell's width high, and starts at the left of its cell. Nothing fills the space beside it, and nothing is cut. A phone screenshot (about 1 to 2.2) is under the cap and takes the whole width. In the native apps, a picture in a scrolling view is also never taller than 70% of that view's height, so a portrait shows whole on one screen.
-4. **Size known first**: `width` and `height` are the picture's size in pixels, upright (after its EXIF orientation). With them, a renderer reserves the right space before the picture loads, so the page never moves. dev.zyx.tw fills them in the page tree it serves, from the files stored with the page; a writer leaves them out.
-5. **Size not known**: in a chat reply, or for a picture from a URL, a renderer reserves a 4:3 space, loads the picture, then sets its own proportion once. The page moves at most once per picture.
-6. **Full screen**: in the native apps, a tap on a loaded picture of an `images` block or an `option` opens it alone, whole, on black. A tap, the close button or Escape closes it.
-7. **Small pictures**: a `card`'s `image` is a square thumbnail. It fills the square and may be cut, since it is a mark, not content.
+2. **Grid**: 1 picture takes the whole width. 2 to 4 go 2 to a row, in equal columns. A row aligns at the top: each picture keeps its own height, and its caption sits right under it, on 1 line. The web puts 1 per row on a screen under 640 px wide.
+3. **Sharp**: a picture of an `images` block shows no wider than half its pixels, so a 2x screen draws it sharp. A picture under 780 px wide (an old 1x capture) may show at up to its own width, at most 390 px.
+4. **Height cap**: a picture taller than 3 times its width (a page-long capture) is scaled down until it is exactly 3 times its cell's width high, and starts at the left of its cell. Nothing fills the space beside it, and nothing is cut. A phone screenshot (about 1 to 2.2) is under the cap and takes the whole width. In the native apps, a picture in a scrolling view is also never taller than 70% of that view's height, so a portrait shows whole on one screen.
+5. **Size known first**: `width` and `height` are the picture's size in pixels, upright (after its EXIF orientation). With them, a renderer reserves the right space before the picture loads, so the page never moves. dev.zyx.tw fills them in the page tree it serves, from the files stored with the page; a writer leaves them out.
+6. **Size not known**: in a chat reply, or for a picture from a URL, a renderer reserves a 4:3 space, loads the picture, then sets its own proportion once. The page moves at most once per picture.
+7. **Full screen**: in the native apps, a tap on a loaded picture of an `images` block or an `option` opens it alone, whole, on black. A tap, the close button or Escape closes it. On the web, a click on a picture of an `images` block on its reading page opens it alone: whole first (`FIT`), then at its own pixels (`1:1`), one image pixel to one screen pixel.
+8. **Small pictures**: a `card`'s `image` is a square thumbnail. It fills the square and may be cut, since it is a mark, not content.
 
 ### Videos
 
@@ -201,7 +202,7 @@ The writer does not give coordinates, as in Diagram v1.
 1. **Columns**: `col` counts from 0, left to right. A block without `col` goes 1 column right of the furthest block before it in the list that has an edge to it, or to column 0.
 2. **Compare pages**: on a `compare` page, a run of `option` blocks without `col` takes one column each, side by side.
 3. **Order**: blocks in a column run top to bottom in list order.
-4. **Width**: a block with `w` is that wide. `images` and `diagram` are 640 and `frame` 800. Every other block is as wide as its content, within bounds: `text` 320 to 720, `table` 320 to 1600, `stats` 320 to 720, the others 240 to 560. A column is as wide as its widest block.
+4. **Width**: a block with `w` is that wide. `diagram` is 640 and `frame` 800. An `images` block is as wide as its pictures show sharp (Pictures 3), 2 to a row, at most 1320: 2 sharp desktop captures side by side are 632 px each. A picture of unknown size counts as the widest. Every other block is as wide as its content, within bounds: `text` 320 to 720, `table` 320 to 1600, `stats` 320 to 720, the others 240 to 560. A column is as wide as its widest block.
    - Prose (paragraphs, lists, quotes) stops at a readable measure of 42rem, about 40 CJK characters.
    - A table cell of 16 characters or fewer stays on one line. A longer cell wraps between 12rem and 24rem wide. A short label column never breaks a word or a CJK label into single characters.
    - A `stats` label and its value share a line when they fit; else the value goes under the label.
@@ -221,9 +222,28 @@ The writer does not give coordinates, as in Diagram v1.
 | Desktop | Two fingers on a trackpad, or drag   | Pinch, or Ctrl or Cmd with the wheel | `FIT` and `1:1`, keys `0`, `+`, `-` |
 | Phone   | Drag                                 | Pinch                             | Double tap                    |
 
-- Every screen starts on the entry block: centred across, at 1:1, or narrower when the block is wider than the screen (never below 0.75). A block that fits the screen is centred down; a taller one starts with its top under the top corners. `1:1` returns there; `FIT` shows the whole page.
+- Every screen starts on the entry block: its column centred across, at 1:1, or narrower when the column is wider than the screen (never below 0.75). When the entry block and the blocks under it in its column fit the screen, they are centred down; else the entry block starts with its top under the top corners. `1:1` returns there; `FIT` shows the whole page.
 - The phone starts on the list, scrolled to the entry block; its canvas starts on the entry block.
 - A map of pages (the dev.zyx.tw home) starts on `FIT`.
+
+## Comparison pages
+
+A page that puts pictures side by side to judge is read in a glance: the pictures carry it. It is a `compare` page, or any page with an `images` block of 2 or more that is not a report. A report is one document (a single `text` block with 2 or more headings, as in [Writing a text-heavy page](#writing-a-text-heavy-page)); its pictures may sit side by side without the limits on words.
+
+- **Large and sharp**: capture at 2x density, and only the part that changed, close up. A whole window made small shows nothing.
+- **Few words**: 1 sentence with the conclusion, and 1 line under each picture. How a picture was taken (the browser, its version, the window size, the tool) goes in the issue, not on the page.
+- **Only differences**: 2 pictures that look the same say nothing. Show the one, or capture where they differ.
+
+dev.zyx.tw refuses a write (`write`, `edit`, or `put` of a picture the page shows) that breaks these, says why and stores nothing. An `edit` of an older page is refused only for what it adds or makes worse.
+
+| Rule | Limit |
+| --- | --- |
+| A picture of an `images` block, on any page | At least 1200 px wide; 780 for a phone capture (taller than wide, or 1 to 3 times a 360 to 440 px screen) |
+| Text outside titles and captions, on a comparison page | At most 40 words: a CJK character or a Latin word is 1; Markdown headings are titles |
+| A caption, on a comparison page | At most 20 words: 1 line on a phone |
+| 2 pictures of the same size on a page | Not the same: more than 1 pixel in 10,000 differs beyond compression noise, compared at most 1024 px wide |
+
+Two things on a comparison page are warnings, not refusals: a picture in the proportion of a whole window (a desktop 16:10 to 16:9 at 1200 px or wider, or a phone screen), and words about how a picture was taken (a browser and its version, `viewport`, a window size).
 
 ## Writing a text-heavy page
 

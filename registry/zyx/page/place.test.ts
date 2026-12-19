@@ -172,3 +172,37 @@ describe("target", () => {
     expect(blockTitle({ type: "text", md: "plain" })).toBe("");
   });
 });
+
+describe("images width", () => {
+  const images = (items: Record<string, unknown>[]) =>
+    place({ blocks: [{ type: "images", items }] }).blocks[0].w;
+
+  test("2 sharp captures fill 2 cells of 632", () => {
+    expect(
+      images([
+        { src: "a.png", width: 2560, height: 1600 },
+        { src: "b.png", width: 2560, height: 1600 },
+      ])
+    ).toBe(1320);
+  });
+  test("2 phone captures at 3x show at half their pixels", () => {
+    expect(
+      images([
+        { src: "a.png", width: 1170, height: 2532 },
+        { src: "b.png", width: 1170, height: 2532 },
+      ])
+    ).toBe(2 * 585 + 16 + 40);
+  });
+  test("an old 1x phone capture keeps its own size", () => {
+    expect(images([{ src: "a.png", width: 390, height: 844 }])).toBe(430);
+  });
+  test("a picture of unknown size takes the most", () => {
+    expect(images([{ src: "a.png" }])).toBe(1320);
+  });
+  test("a written w wins", () => {
+    expect(
+      place({ blocks: [{ type: "images", w: 640, items: [{ src: "a.png" }] }] })
+        .blocks[0].w
+    ).toBe(640);
+  });
+});
