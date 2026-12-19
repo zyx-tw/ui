@@ -183,6 +183,25 @@ import {
   AgentSession,
   type SessionTurn,
 } from "@/registry/zyx/components/agent-session";
+import {
+  Banner,
+  BannerActions,
+  BannerText,
+} from "@/registry/zyx/components/ui/banner";
+import {
+  ChoiceCard,
+  ChoiceCardActions,
+  ChoiceCardDetail,
+  ChoiceCardTitle,
+  ChoiceList,
+  ChoiceOption,
+} from "@/registry/zyx/components/ui/choice-card";
+import { CodeInput } from "@/registry/zyx/components/ui/code-input";
+import {
+  Composer,
+  ComposerInput,
+  ComposerSend,
+} from "@/registry/zyx/components/ui/composer";
 import { rowDelay } from "@/registry/zyx/lib/layout";
 
 import { AsciiDemo, GlyphChartDemo } from "./glyph-demos";
@@ -463,6 +482,108 @@ const DEMO_LINKS: CanvasLinks = {
         : `#${target.id}`,
   resolveFrame: () => null,
 };
+
+function ComposerDemo() {
+  const [text, setText] = useState("");
+  const [sent, setSent] = useState<string[]>([]);
+  return (
+    <div className="flex w-full max-w-md flex-col gap-4">
+      <MessageGroup>
+        {sent.map((line, index) => (
+          <Message key={index} align="end">
+            <MessageContent>
+              <Bubble>{line}</Bubble>
+            </MessageContent>
+          </Message>
+        ))}
+      </MessageGroup>
+      <Composer
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!text.trim()) return;
+          setSent((lines) => [...lines, text.trim()]);
+          setText("");
+        }}
+      >
+        <ComposerInput
+          aria-label="Message"
+          placeholder="Message"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+        />
+        <ComposerSend aria-label="Send" disabled={!text.trim()} />
+      </Composer>
+    </div>
+  );
+}
+
+function ChoiceCardDemo() {
+  const [picked, setPicked] = useState<string[]>([]);
+  const options = [
+    { label: "Tomorrow morning", description: "Before the lab meeting" },
+    { label: "Friday" },
+    { label: "Next week" },
+  ];
+  return (
+    <div className="flex w-full max-w-md flex-col gap-6">
+      <ChoiceCard>
+        <ChoiceCardTitle>When should the report be ready?</ChoiceCardTitle>
+        <ChoiceList>
+          {options.map((option) => (
+            <ChoiceOption key={option.label} {...option} />
+          ))}
+        </ChoiceList>
+      </ChoiceCard>
+      <ChoiceCard>
+        <ChoiceCardTitle>Which files go in?</ChoiceCardTitle>
+        <ChoiceList>
+          {["notes.md", "figures/", "draft.pdf"].map((label) => (
+            <ChoiceOption
+              key={label}
+              label={label}
+              multiple
+              pressed={picked.includes(label)}
+              onClick={() =>
+                setPicked((list) =>
+                  list.includes(label)
+                    ? list.filter((item) => item !== label)
+                    : [...list, label]
+                )
+              }
+            />
+          ))}
+        </ChoiceList>
+        <ChoiceCardActions>
+          <Button disabled={!picked.length}>Send</Button>
+        </ChoiceCardActions>
+      </ChoiceCard>
+      <ChoiceCard>
+        <ChoiceCardTitle>Run this command?</ChoiceCardTitle>
+        <ChoiceCardDetail>npm test -- --watch=false</ChoiceCardDetail>
+        <ChoiceList>
+          <ChoiceOption label="Yes" />
+          <ChoiceOption label="Yes, and don't ask again" />
+          <ChoiceOption label="No" />
+        </ChoiceList>
+      </ChoiceCard>
+    </div>
+  );
+}
+
+function CodeInputDemo() {
+  const [code, setCode] = useState("");
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-3">
+      <CodeInput
+        aria-label="Sign-in code"
+        match={/[A-Z0-9]{4}-?[A-Z0-9]{4}/}
+        value={code}
+        onValueChange={setCode}
+      />
+      <Button disabled={!code}>Sign in</Button>
+    </div>
+  );
+}
 
 const DEMOS: Record<string, React.ReactNode> = {
   "agent-session": (
@@ -782,6 +903,18 @@ const DEMOS: Record<string, React.ReactNode> = {
         <MessageFooter>Assistant</MessageFooter>
       </Message>
     </MessageGroup>
+  ),
+  composer: <ComposerDemo />,
+  "choice-card": <ChoiceCardDemo />,
+  "code-input": <CodeInputDemo />,
+  banner: (
+    <Banner className="max-w-md">
+      <BannerText>Get a notification for each reply?</BannerText>
+      <BannerActions>
+        <Button>Turn on</Button>
+        <Button variant="ghost">Not now</Button>
+      </BannerActions>
+    </Banner>
   ),
   bubble: (
     <div className="flex w-full max-w-md flex-col gap-3">

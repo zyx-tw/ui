@@ -1309,6 +1309,102 @@
       "registryDependencies": ["https://ui.zyx.tw/r/utils.json"]
     },
     {
+      "name": "composer",
+      "type": "registry:ui",
+      "title": "Composer",
+      "description": "The line a person writes a chat message in: a growing field and a send button.",
+      "author": "zyx1121 (https://github.com/zyx1121)",
+      "categories": ["chat"],
+      "docs": "Use when: Writing a chat message: Enter sends, never while an input method composes, and the keyboard stays up after send.\nNot for: A form with several fields; use textarea.\nGuide: https://ui.zyx.tw/composer.md",
+      "meta": {
+        "useWhen": "Writing a chat message: Enter sends, never while an input method composes, and the keyboard stays up after send.",
+        "notFor": "A form with several fields; use textarea.",
+        "related": ["message", "bubble", "choice-card"]
+      },
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/zyx/components/ui/composer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.zyx.tw/r/utils.json",
+        "https://ui.zyx.tw/r/button.json",
+        "https://ui.zyx.tw/r/frame.json",
+        "https://ui.zyx.tw/r/field-trigger.json"
+      ]
+    },
+    {
+      "name": "choice-card",
+      "type": "registry:ui",
+      "title": "Choice Card",
+      "description": "A question with options in place of the composer: what an agent asks, or a permission it needs.",
+      "author": "zyx1121 (https://github.com/zyx1121)",
+      "categories": ["chat"],
+      "docs": "Use when: An agent's question or permission request with a few options; one tap answers a single pick.\nNot for: A vote many people answer; a dialog that confirms an action; use confirm-dialog.\nGuide: https://ui.zyx.tw/choice-card.md",
+      "meta": {
+        "useWhen": "An agent's question or permission request with a few options; one tap answers a single pick.",
+        "notFor": "A vote many people answer; a dialog that confirms an action; use confirm-dialog.",
+        "related": ["composer", "message"]
+      },
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/zyx/components/ui/choice-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["https://ui.zyx.tw/r/utils.json"]
+    },
+    {
+      "name": "code-input",
+      "type": "registry:ui",
+      "title": "Code Input",
+      "description": "A one-time code field: large, upper case, picks the code out of a pasted line.",
+      "author": "zyx1121 (https://github.com/zyx1121)",
+      "categories": ["chat"],
+      "docs": "Use when: Signing in with a short code shown on another device or sent by text.\nNot for: Passwords or free text; use input.\nGuide: https://ui.zyx.tw/code-input.md",
+      "meta": {
+        "useWhen": "Signing in with a short code shown on another device or sent by text.",
+        "notFor": "Passwords or free text; use input.",
+        "related": ["input", "button"]
+      },
+      "dependencies": ["cn", "@base-ui/react"],
+      "files": [
+        {
+          "path": "registry/zyx/components/ui/code-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.zyx.tw/r/utils.json",
+        "https://ui.zyx.tw/r/input.json"
+      ]
+    },
+    {
+      "name": "banner",
+      "type": "registry:ui",
+      "title": "Banner",
+      "description": "One muted line above the content that asks once, with its actions at the end.",
+      "author": "zyx1121 (https://github.com/zyx1121)",
+      "categories": ["chat"],
+      "docs": "Use when: Asking once for something the page needs: notifications, an update.\nNot for: Errors and results; use sonner. A whole page; use empty-state.\nGuide: https://ui.zyx.tw/banner.md",
+      "meta": {
+        "useWhen": "Asking once for something the page needs: notifications, an update.",
+        "notFor": "Errors and results; use sonner. A whole page; use empty-state.",
+        "related": ["sonner", "button"]
+      },
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/zyx/components/ui/banner.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["https://ui.zyx.tw/r/utils.json"]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
