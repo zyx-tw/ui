@@ -63,6 +63,12 @@ import {
 import { StatusPage } from "@/registry/zyx/components/status-page";
 import { Badge } from "@/registry/zyx/components/ui/badge";
 import { Bubble } from "@/registry/zyx/components/ui/bubble";
+import {
+  Reaction,
+  ReactionAdd,
+  Reactions,
+} from "@/registry/zyx/components/ui/reaction";
+import { ReplyQuote } from "@/registry/zyx/components/ui/reply-quote";
 import { Button } from "@/registry/zyx/components/ui/button";
 import { Calendar } from "@/registry/zyx/components/ui/calendar";
 import {
@@ -199,8 +205,10 @@ import {
 import { CodeInput } from "@/registry/zyx/components/ui/code-input";
 import {
   Composer,
+  ComposerAttach,
   ComposerInput,
   ComposerSend,
+  ComposerTray,
 } from "@/registry/zyx/components/ui/composer";
 import { rowDelay } from "@/registry/zyx/lib/layout";
 
@@ -485,6 +493,8 @@ const DEMO_LINKS: CanvasLinks = {
 
 function ComposerDemo() {
   const [text, setText] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [replying, setReplying] = useState(true);
   const [sent, setSent] = useState<string[]>([]);
   return (
     <div className="flex w-full max-w-md flex-col gap-4">
@@ -503,8 +513,33 @@ function ComposerDemo() {
           if (!text.trim()) return;
           setSent((lines) => [...lines, text.trim()]);
           setText("");
+          setFiles([]);
+          setReplying(false);
         }}
       >
+        <ComposerTray>
+          {replying && (
+            <ReplyQuote author="Mira" onDismiss={() => setReplying(false)}>
+              Can you send the slides before Friday?
+            </ReplyQuote>
+          )}
+          {files.map((file) => (
+            <Attachment key={file.name} state="idle">
+              <AttachmentMedia>
+                <FileTextIcon />
+              </AttachmentMedia>
+              <AttachmentContent>
+                <AttachmentTitle>{file.name}</AttachmentTitle>
+                <AttachmentDescription>
+                  {Math.max(1, Math.round(file.size / 1024))} KB
+                </AttachmentDescription>
+              </AttachmentContent>
+            </Attachment>
+          ))}
+        </ComposerTray>
+        <ComposerAttach
+          onFiles={(picked) => setFiles((list) => [...list, ...picked])}
+        />
         <ComposerInput
           aria-label="Message"
           placeholder="Message"
@@ -514,6 +549,30 @@ function ComposerDemo() {
         <ComposerSend aria-label="Send" disabled={!text.trim()} />
       </Composer>
     </div>
+  );
+}
+
+function ReactionDemo() {
+  const [mine, setMine] = useState<string | null>("👍");
+  const base: Record<string, number> = { "👍": 2, "🎉": 1, "👀": 3 };
+  return (
+    <Message className="max-w-md">
+      <MessageContent>
+        <Bubble>The build is green on every page.</Bubble>
+      </MessageContent>
+      <Reactions aria-label="Reactions">
+        {Object.entries(base).map(([emoji, count]) => (
+          <Reaction
+            key={emoji}
+            emoji={emoji}
+            count={count + (mine === emoji ? 1 : 0)}
+            pressed={mine === emoji}
+            onClick={() => setMine(mine === emoji ? null : emoji)}
+          />
+        ))}
+        <ReactionAdd />
+      </Reactions>
+    </Message>
   );
 }
 
@@ -906,6 +965,21 @@ const DEMOS: Record<string, React.ReactNode> = {
   ),
   composer: <ComposerDemo />,
   "choice-card": <ChoiceCardDemo />,
+  reaction: <ReactionDemo />,
+  "reply-quote": (
+    <MessageGroup className="w-full max-w-md">
+      <Message align="end">
+        <MessageContent>
+          <Bubble className="flex flex-col gap-2">
+            <ReplyQuote author="Mira">
+              Can you send the slides before Friday?
+            </ReplyQuote>
+            Sent them this morning.
+          </Bubble>
+        </MessageContent>
+      </Message>
+    </MessageGroup>
+  ),
   "code-input": <CodeInputDemo />,
   banner: (
     <Banner className="max-w-md">

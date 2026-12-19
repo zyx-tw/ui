@@ -36,9 +36,13 @@ import {
 import { CodeInput } from "../components/ui/code-input";
 import {
   Composer,
+  ComposerAttach,
   ComposerInput,
   ComposerSend,
+  ComposerTray,
 } from "../components/ui/composer";
+import { Reaction, ReactionAdd, Reactions } from "../components/ui/reaction";
+import { ReplyQuote } from "../components/ui/reply-quote";
 import { Input } from "../components/ui/input";
 import {
   Message,
@@ -158,13 +162,19 @@ const ui = {
   ChoiceQuestion,
   CodeInput,
   Composer,
+  ComposerAttach,
   ComposerInput,
   ComposerSend,
+  ComposerTray,
   Input,
   Message,
   MessageContent,
   MessageFooter,
   MessageGroup,
+  Reaction,
+  ReactionAdd,
+  Reactions,
+  ReplyQuote,
   Button,
   Frame,
   Select,

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ArrowUpIcon } from "lucide-react"
+import { ArrowUpIcon, PaperclipIcon } from "lucide-react"
 
 import { cn } from "../../lib/utils"
 import { Button } from "./button"
@@ -12,7 +12,8 @@ import { FrameEdges } from "./frame"
 // and a send button. The field grows with its text up to 12 lines, then
 // scrolls inside itself. Enter sends, Shift+Enter breaks the line, and Enter
 // while an input method composes (isComposing, or keyCode 229 in Safari)
-// never sends.
+// never sends. A tray (ComposerTray) takes the first line when it holds
+// something: the files to send, or the message being answered.
 function Composer({
   className,
   children,
@@ -22,7 +23,7 @@ function Composer({
     <form
       data-slot="composer"
       className={cn(
-        "group/field relative flex w-full min-w-0 items-end gap-1 rounded-control p-1",
+        "group/field relative flex w-full min-w-0 flex-wrap items-end gap-1 rounded-control p-1",
         className
       )}
       {...props}
@@ -87,4 +88,65 @@ function ComposerSend({
   )
 }
 
-export { Composer, ComposerInput, ComposerSend }
+// What goes with the message: attachment chips or a reply quote, on a line of
+// its own above the field. A quote takes a line; chips wrap.
+function ComposerTray({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="composer-tray"
+      className={cn(
+        "flex w-full min-w-0 basis-full flex-wrap gap-2 p-1 empty:hidden",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+// A paperclip that opens the file picker; the files go to onFiles, and the
+// picker is cleared so the same file can be picked again.
+function ComposerAttach({
+  className,
+  accept,
+  multiple = true,
+  onFiles,
+  children,
+  ...props
+}: Omit<React.ComponentProps<typeof Button>, "onClick"> & {
+  accept?: string
+  multiple?: boolean
+  onFiles: (files: File[]) => void
+}) {
+  const picker = React.useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <Button
+        data-slot="composer-attach"
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label="Attach files"
+        className={cn("rounded-inner text-muted-foreground", className)}
+        onClick={() => picker.current?.click()}
+        {...props}
+      >
+        {children ?? <PaperclipIcon />}
+      </Button>
+      <input
+        ref={picker}
+        type="file"
+        hidden
+        tabIndex={-1}
+        accept={accept}
+        multiple={multiple}
+        onChange={(event) => {
+          const files = Array.from(event.currentTarget.files ?? [])
+          event.currentTarget.value = ""
+          if (files.length > 0) onFiles(files)
+        }}
+      />
+    </>
+  )
+}
+
+export { Composer, ComposerAttach, ComposerInput, ComposerSend, ComposerTray }

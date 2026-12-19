@@ -1287,6 +1287,50 @@
       "registryDependencies": ["https://ui.zyx.tw/r/utils.json"]
     },
     {
+      "name": "reaction",
+      "type": "registry:ui",
+      "title": "Reaction",
+      "description": "The emoji reactions under a message, with counts; the person's own is inverted.",
+      "author": "zyx1121 (https://github.com/zyx1121)",
+      "categories": ["chat"],
+      "docs": "Use when: Reactions under a chat message: one pill per emoji with its count, a tap toggles the person's own.\nNot for: A vote with a question and options; use choice-card.\nGuide: https://ui.zyx.tw/reaction.md",
+      "meta": {
+        "useWhen": "Reactions under a chat message: one pill per emoji with its count, a tap toggles the person's own.",
+        "notFor": "A vote with a question and options; use choice-card.",
+        "related": ["message", "bubble"]
+      },
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/zyx/components/ui/reaction.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["https://ui.zyx.tw/r/utils.json"]
+    },
+    {
+      "name": "reply-quote",
+      "type": "registry:ui",
+      "title": "Reply Quote",
+      "description": "The message a reply answers: its author and first two lines, behind a rule.",
+      "author": "zyx1121 (https://github.com/zyx1121)",
+      "categories": ["chat"],
+      "docs": "Use when: Showing which message a reply answers, at the top of the reply's bubble or in the composer's tray.\nNot for: Quoting a source in an article; use a Markdown blockquote.\nGuide: https://ui.zyx.tw/reply-quote.md",
+      "meta": {
+        "useWhen": "Showing which message a reply answers, at the top of the reply's bubble or in the composer's tray.",
+        "notFor": "Quoting a source in an article; use a Markdown blockquote.",
+        "related": ["composer", "bubble", "message"]
+      },
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/zyx/components/ui/reply-quote.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": ["https://ui.zyx.tw/r/utils.json"]
+    },
+    {
       "name": "bubble",
       "type": "registry:ui",
       "title": "Bubble",
@@ -1319,7 +1363,13 @@
       "meta": {
         "useWhen": "Writing a chat message: Enter sends, never while an input method composes, and the keyboard stays up after send.",
         "notFor": "A form with several fields; use textarea.",
-        "related": ["message", "bubble", "choice-card"]
+        "related": [
+          "message",
+          "bubble",
+          "attachment",
+          "reply-quote",
+          "choice-card"
+        ]
       },
       "dependencies": ["cn", "lucide-react"],
       "files": [
