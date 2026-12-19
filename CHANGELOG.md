@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.2.0](https://github.com/zyx-tw/ui/compare/v1.1.3...v1.2.0) (2026-12-19)
+
+
+### Features
+
+* add stat, status-dot, copy-button and the error-state block ([#68](https://github.com/zyx-tw/ui/issues/68)) ([d0d45d0](https://github.com/zyx-tw/ui/commit/d0d45d0cc915c5ef12141e7c8f83b111838e8f4e))
+* **chat:** add composer, choice-card, code-input and banner ([#64](https://github.com/zyx-tw/ui/issues/64)) ([3ffe5a4](https://github.com/zyx-tw/ui/commit/3ffe5a4eced60fdee2885d6f85ed19e384b34348))
+* **chat:** add reaction, reply-quote and the composer's tray and attach button ([#66](https://github.com/zyx-tw/ui/issues/66)) ([475360b](https://github.com/zyx-tw/ui/commit/475360b1bf975f5b893db20637c6bcd08bfca51c))
+* **theme:** rounder corners: control 14px, inner 10px, and a 26px window radius ([#70](https://github.com/zyx-tw/ui/issues/70)) ([19eacfb](https://github.com/zyx-tw/ui/commit/19eacfb32e9204bc2eba946c0bb5b7f9316ed921))
+
+
+### Bug fixes
+
+* **corners:** fill Safari's bars behind the edge fade on iPhone ([#54](https://github.com/zyx-tw/ui/issues/54)) ([8d1d56e](https://github.com/zyx-tw/ui/commit/8d1d56e5c18e141a5f2426901a110af7f77372aa))
+* **corners:** keep the top corners fixed over a solid band on pages that scroll ([#62](https://github.com/zyx-tw/ui/issues/62)) ([1ac0f4e](https://github.com/zyx-tw/ui/commit/1ac0f4ec93da603d0ee284969a01688135bf2b8c)), closes [#61](https://github.com/zyx-tw/ui/issues/61)
+* **corners:** scroll the corners away instead of a fixed edge fade ([#57](https://github.com/zyx-tw/ui/issues/57)) ([f222120](https://github.com/zyx-tw/ui/commit/f222120b90acd2cbd674e0b524e3555f6010f12b))
+
 ## [1.1.3](https://github.com/zyx-tw/ui/compare/v1.1.2...v1.1.3) (2026-12-11)
 
 
