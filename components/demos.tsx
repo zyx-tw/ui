@@ -31,6 +31,13 @@ import {
   AttachmentTitle,
 } from "@/registry/zyx/components/ui/attachment";
 import { Avatar, AvatarFallback } from "@/registry/zyx/components/ui/avatar";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/registry/zyx/components/ui/context-menu";
 import { ConfirmDialog } from "@/registry/zyx/components/confirm-dialog";
 import { EmptyState, TableEmpty } from "@/registry/zyx/components/empty-state";
 import { ErrorState } from "@/registry/zyx/components/error-state";
@@ -816,6 +823,22 @@ const DEMOS: Record<string, React.ReactNode> = {
         Anyone with the link can view it.
       </PopoverContent>
     </Popover>
+  ),
+  "context-menu": (
+    <ContextMenu>
+      <ContextMenuTrigger
+        tabIndex={0}
+        className="flex h-40 w-full max-w-md items-center justify-center rounded-control bg-muted text-muted-foreground"
+      >
+        Right click or long press here
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem>New folder</ContextMenuItem>
+        <ContextMenuItem>Upload</ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem>Refresh</ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
   ),
   "dropdown-menu": (
     <DropdownMenu>

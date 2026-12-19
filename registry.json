@@ -1747,6 +1747,32 @@
       ]
     },
     {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context Menu",
+      "description": "The dropdown-menu window opened by right click, a long press or Shift+F10 on an area.",
+      "author": "zyx1121 (https://github.com/zyx1121)",
+      "categories": ["overlay", "navigation"],
+      "docs": "Use when: Actions on an area or a row, opened where the pointer is: right click, a long press on touch, Shift+F10 or the Menu key.\nNot for: The only way to reach an action; keep a visible button or a row's ⋯ menu as well.\nGuide: https://ui.zyx.tw/context-menu.md",
+      "meta": {
+        "useWhen": "Actions on an area or a row, opened where the pointer is: right click, a long press on touch, Shift+F10 or the Menu key.",
+        "notFor": "The only way to reach an action; keep a visible button or a row's ⋯ menu as well.",
+        "related": ["dropdown-menu"]
+      },
+      "dependencies": ["@base-ui/react", "cn"],
+      "files": [
+        {
+          "path": "registry/zyx/components/ui/context-menu.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://ui.zyx.tw/r/utils.json",
+        "https://ui.zyx.tw/r/frame.json",
+        "https://ui.zyx.tw/r/dropdown-menu.json"
+      ]
+    },
+    {
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown Menu",
