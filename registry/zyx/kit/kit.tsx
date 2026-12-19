@@ -51,6 +51,10 @@ import {
   MessageGroup,
 } from "../components/ui/message";
 import { Button } from "../components/ui/button";
+import { CopyButton } from "../components/ui/copy-button";
+import { Stat, StatList } from "../components/ui/stat";
+import { StatusDot } from "../components/ui/status-dot";
+import { ErrorState } from "../components/error-state";
 import { Frame } from "../components/ui/frame";
 import {
   Select,
@@ -176,7 +180,12 @@ const ui = {
   Reactions,
   ReplyQuote,
   Button,
+  CopyButton,
+  ErrorState,
   Frame,
+  Stat,
+  StatList,
+  StatusDot,
   Select,
   SelectContent,
   SelectGroup,

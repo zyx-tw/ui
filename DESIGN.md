@@ -186,7 +186,7 @@ The chrome is grayscale, so a badge tells states apart by fill, not by hue. A ca
 
 - **Groups**: each item's first category in `registry.json` is its group on ui.zyx.tw (`lib/docs.ts` orders them); a new item needs no list edit.
 - **Layout** (`registry:component`, in `registry/zyx/components/`): corners (with corner-tip and zyx-mark), page-decode, section-title, shell
-- **Blocks** (`registry:block`, in `registry/zyx/components/`): confirm-dialog, empty-state, status-page (a shell session: the failed command, the title as output, the way out, an idle cursor; every 404 is `cd <RequestedPath />`). A block serves one purpose and fixes its copy pattern; a component is a part with no purpose of its own. Blocks have no description slot.
+- **Blocks** (`registry:block`, in `registry/zyx/components/`): confirm-dialog, empty-state, error-state (a load that failed: "Couldn’t load machines" in `destructive`, or "You are offline", and Retry; the raw error goes to the log), status-page (a shell session: the failed command, the title as output, the way out, an idle cursor; every 404 is `cd <RequestedPath />`). A block serves one purpose and fixes its copy pattern; a component is a part with no purpose of its own. Blocks have no description slot.
 
 Contract for every component:
 
@@ -214,6 +214,9 @@ Per item:
 - `reaction`: one 32px pill per emoji with its count, muted; the person's own reaction is the inverted pill, and a tap toggles it. An invisible 4px margin makes each pill a 40px target without changing the row. `ReactionAdd` opens the caller's picker. The row follows the message's side.
 - `reply-quote`: the message a reply answers, its author in medium weight and its first two lines in secondary text, behind a 2px rule in `muted-foreground`. It sits at the top of the reply's bubble, or in the composer's tray with a button that drops it.
 - A reply that is on its way is a `Spinner` beside a muted word in a ghost `Bubble`; there is no separate item.
+- `stat`: label and value rows between dividers (`StatList`, `Stat`), the value on the right in tabular digits. A mark that shows the value (`Progress`, `StatusDot`, a `Sparkline`) goes just before it. When both do not fit on one line, the value moves under the label. The page format's `stats` block draws with it.
+- `status-dot`: an 8px dot whose hue is a state, `low` (running), `mid` (slow, warning), `high` (failing) or none (stopped, in `muted-foreground`). It carries its label for a screen reader; where the state matters, the row also says it in words.
+- `copy-button`: a ghost icon button that copies a value; the icon turns into a check and the label says "Copied" for 2 seconds. A value that must be fetched first is a function returning a promise: the clipboard write starts inside the click, as Safari requires.
 - `shell`: `Command` (a muted `$ ` prompt, then the command), `Cursor` (a blinking block) and `RequestedPath` (the path a 404 was asked for, filled in on the client).
 
 ## Content
