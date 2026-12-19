@@ -49,7 +49,7 @@ test("a parent centers on its children and a straight edge has 2 points", () => 
 });
 
 test("a bus spans its taps and the cards never overlap", () => {
-  const l = layout(load("wiselab-net.json"));
+  const l = layout(load("lab-net.json"));
   expect(l.errors).toEqual([]);
   const plane = l.buses[0]!;
   const taps = l.edges.filter((e) => e.dot).map((e) => e.dot![1]);
@@ -58,7 +58,7 @@ test("a bus spans its taps and the cards never overlap", () => {
 });
 
 test("a tap does not land on a tap across the bus", () => {
-  const l = layout(load("wiselab-net.json"));
+  const l = layout(load("lab-net.json"));
   const taps = l.edges.filter((e) => e.dot);
   const right = taps.filter((e) => e.points[0]![0] > e.dot![0]);
   const left = taps.filter((e) => e.points[0]![0] < e.dot![0]);

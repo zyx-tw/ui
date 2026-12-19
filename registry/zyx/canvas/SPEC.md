@@ -12,12 +12,12 @@ A diagram is a `canvas` page (see the page format, `registry/zyx/page/SPEC.md`).
 ---
 v: 1
 layout: canvas
-title: WiseLab Network
-src: wiselab-net.html
+title: Lab Network
+src: lab-net.html
 ---
 ```
 
-`wiselab-net.html`, stored with the page (`put`):
+`lab-net.html`, stored with the page (`put`):
 
 ```html
 <!doctype html>
@@ -25,7 +25,7 @@ src: wiselab-net.html
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>WiseLab Network</title>
+    <title>Lab Network</title>
   </head>
   <body>
     <script type="application/json" id="diagram">
@@ -41,7 +41,7 @@ src: wiselab-net.html
 - A diagram block on a page canvas loads the same runtime with `data-view="preview"` on the spec tag: the whole picture fits its frame, with no `FIT` and `1:1` buttons.
 - `v1.js` is final in its version: a change that breaks a spec ships as `v2.js`.
 - Check a spec before you put it: `bun registry/zyx/canvas/check.ts page.html` (the file may be the bare JSON). The page also prints the same problems on screen and in the console.
-- Worked examples: `examples/wiselab-net.json` (a flat plane with 15 addresses, a router, 4 switches, 9 hosts) and `examples/small.json`.
+- Worked examples: `examples/lab-net.json` (a flat plane with 15 addresses, a router, 4 switches, 9 hosts) and `examples/small.json`.
 
 ## The spec
 
@@ -49,7 +49,7 @@ src: wiselab-net.html
 {
   "v": 1,
   "gap": 64,
-  "nodes": [{ "id": "hex", "col": 3, "title": "MikroTik router", "rows": ["wan: 140.118.123.226/24"], "tone": "blue" }],
+  "nodes": [{ "id": "hex", "col": 3, "title": "MikroTik router", "rows": ["wan: 203.0.113.226/24"], "tone": "blue" }],
   "buses": [{ "id": "plane", "col": 2, "from": "campus" }],
   "edges": [{ "from": "hex", "to": "plane", "tone": "amber" }],
   "groups": [{ "label": "Carrel  192.168.1.0/24", "tone": "amber", "nodes": ["hex", "sw1"] }]

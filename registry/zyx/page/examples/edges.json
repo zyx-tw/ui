@@ -1,7 +1,7 @@
 {
   "v": 1,
   "layout": "article",
-  "title": "WiseLab network plan",
+  "title": "Lab network plan",
   "draft": true,
   "blocks": [
     {
@@ -48,7 +48,7 @@
       "id": "open",
       "type": "button",
       "label": "Open the full map",
-      "href": "/wiselab-net"
+      "href": "/lab-net"
     },
     { "type": "text", "col": 3, "md": "## Notes\n\nA block with no id is b6." }
   ],
@@ -57,7 +57,7 @@
     { "from": "goal", "to": "cost" },
     { "from": "net", "to": "demo" },
     { "from": "net", "to": "open" },
-    { "from": "open", "to": "/wiselab-net#hex", "dashed": true },
+    { "from": "open", "to": "/lab-net#hex", "dashed": true },
     { "from": "cost", "to": "/tui-ideas.html" }
   ]
 }
