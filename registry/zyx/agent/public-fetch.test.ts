@@ -38,7 +38,7 @@ describe("isPrivateAddress", () => {
   })
   test("public addresses", () => {
     for (const address of [
-      "140.113.194.229",
+      "9.9.9.9",
       "1.1.1.1",
       "2606:4700:4700::1111",
       "::ffff:8.8.8.8",

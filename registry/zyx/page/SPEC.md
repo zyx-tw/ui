@@ -103,7 +103,7 @@ Every block may also carry these fields. None of them changes what the block dra
 - `value` and `table` cells are written as they should read (`"NT$2,490"`, `"24°"`). A number in a cell is a number: it sorts as one and aligns right.
 - `level` is `low`, `mid` or `high` and colors only a dot or a bar with the data hues; the value is always written too.
 - `progress` is a number from 0 to 1, drawn as a short bar.
-- `href` and `url` are `https://` links. A `button`'s `href` may also be a path on dev.zyx.tw (`/wiselab-net`).
+- `href` and `url` are `https://` links. A `button`'s `href` may also be a path on dev.zyx.tw (`/lab-net`).
 - A `frame`'s `src` is a file stored with the page (`[a-z0-9-]+\.html`), a path on dev.zyx.tw (`/tui-ideas.html`) or an `https://` URL. `embed: false` draws the link card at once; the dev.zyx.tw `write` tool sets it when the site refuses to be embedded.
 - A `diagram`'s `spec` follows Diagram v1 and its house rules. It is drawn by the Diagram v1 runtime: whole on the canvas, with pan and zoom on its reading page.
 
@@ -173,7 +173,7 @@ Every page is drawn on a canvas: blocks as boxes, edges as lines between them. O
 {
   "edges": [
     { "from": "goal", "to": "net", "label": "draws" },
-    { "from": "net", "to": "/wiselab-net#hex", "dashed": true }
+    { "from": "net", "to": "/lab-net#hex", "dashed": true }
   ]
 }
 ```
@@ -188,8 +188,8 @@ Every page is drawn on a canvas: blocks as boxes, edges as lines between them. O
 `to` names one of 4 things:
 
 1. A block on this page: `net`.
-2. Another page: `/wiselab-net`.
-3. A block on another page: `/wiselab-net#hex`.
+2. Another page: `/lab-net`.
+3. A block on another page: `/lab-net#hex`.
 4. Any other path on dev.zyx.tw, such as an old file: `/tui-ideas.html`.
 
 A target on another page is drawn as a small page card at the end of the line; it opens that page. An edge whose `from` is not a block on the page is not drawn; the writer is told.

@@ -93,7 +93,7 @@ describe("place", () => {
       { kind: "block", id: "cost" },
       { kind: "block", id: "demo" },
       { kind: "block", id: "open" },
-      { kind: "page", page: "wiselab-net", block: "hex" },
+      { kind: "page", page: "lab-net", block: "hex" },
       { kind: "path", path: "/tui-ideas.html" },
     ]);
   });
