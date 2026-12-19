@@ -239,6 +239,8 @@ struct WholeImage: View {
     let alt: String?
     var size: CGSize?
     var corner = Corner.picture
+    /// No wider than half its pixels, so it stays sharp (SPEC, Pictures 3): an `images` block's.
+    var capped = false
     @Environment(\.pageAddress) private var address
     @State private var loaded: LoadedPicture?
     @State private var failed = false
@@ -253,6 +255,12 @@ struct WholeImage: View {
 
     /// The size a picture of `ratio` (width over height) takes in `width`: its own proportion, never taller than
     /// `cap` or `tallest` times the width, narrower instead of cut.
+    /// The widest a picture `pixels` wide shows, in points: half its pixels, so a 2x or 3x screen draws it sharp.
+    /// A picture under 780 pixels (an old 1x capture) may show up to its own width, but never wider than 390.
+    static func widest(pixels: CGFloat) -> CGFloat {
+        max((pixels / 2).rounded(), min(pixels, 390))
+    }
+
     static func fit(ratio: CGFloat, width: CGFloat, cap: CGFloat?) -> CGSize {
         let tall = min(cap ?? .infinity, width * tallest)
         let height = width / ratio
@@ -263,7 +271,10 @@ struct WholeImage: View {
         if let url = address.picture(src) {
             let known = loaded?.size ?? size
             let ratio = known.map { $0.width / $0.height } ?? 4 / 3
-            PictureFrame(ratio: ratio, cap: viewport > 0 ? viewport * Self.screenShare : nil) {
+            // The tree's size is the file's; a loaded picture may be scaled down, so its own size counts only without one.
+            let pixels = size?.width ?? loaded?.pixels.width
+            PictureFrame(ratio: ratio, cap: viewport > 0 ? viewport * Self.screenShare : nil,
+                         widest: capped ? pixels.map(Self.widest(pixels:)) : nil) {
                 if let loaded {
                     Image(decorative: loaded.image, scale: 1)
                         .resizable()
@@ -299,15 +310,16 @@ struct WholeImage: View {
     }
 }
 
-/// Lays its content out at `WholeImage.fit` of the width it is offered, leading, so a capped picture is narrower,
-/// never cut.
+/// Lays its content out at `WholeImage.fit` of the width it is offered (at most `widest`), leading, so a capped
+/// picture is narrower, never cut.
 struct PictureFrame: Layout {
     let ratio: CGFloat
     let cap: CGFloat?
+    var widest: CGFloat?
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? Control.photoWidth
-        return WholeImage.fit(ratio: ratio, width: width, cap: cap)
+        let offered = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? Control.photoWidth
+        return WholeImage.fit(ratio: ratio, width: min(offered, widest ?? .infinity), cap: cap)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -318,20 +330,28 @@ struct PictureFrame: Layout {
 /// A decoded picture, upright (its EXIF orientation applied), and its size in pixels.
 struct LoadedPicture: @unchecked Sendable, Equatable {
     let image: CGImage
+    /// The file's own size in pixels, upright: the image may be scaled down to `longest`.
+    let pixels: CGSize
     var size: CGSize { CGSize(width: image.width, height: image.height) }
 
     static func == (a: Self, b: Self) -> Bool { a.image === b.image }
 
+    private final class Entry {
+        let image: CGImage
+        let pixels: CGSize
+        init(image: CGImage, pixels: CGSize) { self.image = image; self.pixels = pixels }
+    }
+
     /// The longest side kept in memory: sharp at 3x on the widest block.
     static let longest = 2400
-    nonisolated(unsafe) private static let cache: NSCache<NSURL, CGImage> = {
-        let cache = NSCache<NSURL, CGImage>()
+    nonisolated(unsafe) private static let cache: NSCache<NSURL, Entry> = {
+        let cache = NSCache<NSURL, Entry>()
         cache.countLimit = 64
         return cache
     }()
 
     static func load(_ url: URL) async -> LoadedPicture? {
-        if let image = cache.object(forKey: url as NSURL) { return LoadedPicture(image: image) }
+        if let entry = cache.object(forKey: url as NSURL) { return LoadedPicture(image: entry.image, pixels: entry.pixels) }
         guard let (data, response) = try? await URLSession.shared.data(from: url),
               (response as? HTTPURLResponse)?.statusCode ?? 200 < 400,
               let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
@@ -342,12 +362,23 @@ struct LoadedPicture: @unchecked Sendable, Equatable {
             kCGImageSourceThumbnailMaxPixelSize: longest,
         ]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
-        cache.setObject(image, forKey: url as NSURL)
-        return LoadedPicture(image: image)
+        let pixels = upright(source) ?? CGSize(width: image.width, height: image.height)
+        cache.setObject(Entry(image: image, pixels: pixels), forKey: url as NSURL)
+        return LoadedPicture(image: image, pixels: pixels)
+    }
+
+    /// The file's size in pixels, its sides swapped when its EXIF orientation turns it (5 to 8).
+    private static func upright(_ source: CGImageSource) -> CGSize? {
+        guard let p = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let w = p[kCGImagePropertyPixelWidth] as? Int, let h = p[kCGImagePropertyPixelHeight] as? Int
+        else { return nil }
+        let turned = ((p[kCGImagePropertyOrientation] as? Int) ?? 1) >= 5
+        return turned ? CGSize(width: h, height: w) : CGSize(width: w, height: h)
     }
 }
 
-/// 1 picture takes the width; 2 to 4 go 2 to a row. A row aligns at the top, each picture its own height, its caption under it.
+/// 1 picture takes the width; 2 to 4 go 2 to a row. A row aligns at the top, each picture its own height, its caption
+/// under it on 1 line. A picture shows no wider than half its pixels (SPEC, Pictures 3).
 struct ImagesView: View {
     let items: [Picture]
 
@@ -356,9 +387,9 @@ struct ImagesView: View {
         LazyVGrid(columns: Array(repeating: column, count: items.count == 1 ? 1 : 2), alignment: .leading, spacing: Space.medium) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 VStack(alignment: .leading, spacing: Space.tight) {
-                    WholeImage(src: item.src, alt: item.alt, size: item.size)
+                    WholeImage(src: item.src, alt: item.alt, size: item.size, capped: true)
                     if let caption = item.caption {
-                        Text(caption).font(.footnote).foregroundStyle(.secondary)
+                        Text(caption).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }
             }

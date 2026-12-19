@@ -100,7 +100,7 @@ struct VideoView: View {
         let side = CGFloat(LoadedPicture.longest)
         generator.maximumSize = CGSize(width: side, height: side)
         guard let (image, _) = try? await generator.image(at: .zero) else { return nil }
-        return LoadedPicture(image: image)
+        return LoadedPicture(image: image, pixels: CGSize(width: image.width, height: image.height))
     }
 }
 
