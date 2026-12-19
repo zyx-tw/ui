@@ -69,7 +69,7 @@ const exempt = {
   "registry/zyx/canvas/draw.ts": ["color literal", "raw font size"],
   // The agent docs are prose: "rounded" there is a word, not a class.
   "lib/agent-docs.ts": [
-    "radius (use rounded-window, rounded-control, rounded-inner or rounded-full)",
+    "radius (use rounded-window, rounded-control, rounded-inner, rounded-tile or rounded-full)",
   ],
 };
 
@@ -94,11 +94,12 @@ const classRules = [
   },
   // One corner radius (DESIGN.md, Corners): control on every box, inner for
   // a row inside a window (control less the window's 4px padding) and the
-  // checkbox, full for pills, or none to clear a library's radius.
+  // checkbox, tile for a box 4px inside an inner one, full for pills, or
+  // none to clear a library's radius.
   {
-    name: "radius (use rounded-window, rounded-control, rounded-inner or rounded-full)",
+    name: "radius (use rounded-window, rounded-control, rounded-inner, rounded-tile or rounded-full)",
     regex:
-      /\brounded(?:-(?:t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee))?(?!-(?:none|inner|control|window|full)\b)(?:-[\w-]+)?(?![\w-])/g,
+      /\brounded(?:-(?:t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee))?(?!-(?:none|inner|control|window|tile|full)\b)(?:-[\w-]+)?(?![\w-])/g,
   },
   {
     name: "palette color",

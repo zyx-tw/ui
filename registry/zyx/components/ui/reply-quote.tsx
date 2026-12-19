@@ -38,7 +38,7 @@ function ReplyQuote({
           data-slot="reply-quote-dismiss"
           aria-label="Cancel reply"
           onClick={onDismiss}
-          className="-my-2 -mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-inner text-muted-foreground transition-[color,background-color] duration-state outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-4"
+          className="-my-2 inline-flex size-10 shrink-0 items-center justify-center rounded-inner text-muted-foreground transition-[color,background-color] duration-state outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg]:size-4"
         >
           <XIcon />
         </button>

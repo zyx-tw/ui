@@ -61,18 +61,19 @@ Five sizes by role, the same on phones and desktops. Tailwind's own sizes are cl
 
 ### Corners, frames and shadow
 
-Three radii on one ladder, nested: a box inside another box takes the outer radius less the gap between them, so their corners stay concentric. `tokens:check` rejects any other `rounded-*` and any border-radius literal.
+Four radii on one ladder, nested: a box inside another box takes the outer radius less the gap between them, so their corners stay concentric. `tokens:check` rejects any other `rounded-*` and any border-radius literal.
 
 | Utility           | Radius | Use                                                                                                   |
 | ----------------- | ------ | ----------------------------------------------------------------------------------------------------- |
 | `rounded-window`  | 26px   | A padded window: the choice card (its 10px rows 16px in), dialogs and alert dialogs                   |
 | `rounded-control` | 14px   | Every other box: buttons, fields, toggles, menus and popovers, bubbles, code blocks, skeletons, calendar days |
 | `rounded-inner`   | 10px   | A box 4px inside a control-radius box: menu rows, the composer's send button and chips, the checkbox (14px less 4px) |
+| `rounded-tile`    | 6px    | A box 4px inside an inner-radius box: an attachment's media tile (10px less 4px)                       |
 | `rounded-full`    | pill   | Switches, sliders, progress, badges, avatars, reactions, the active tab                                |
 
 `--radius` is 14px for libraries that read it. `rounded-none` clears a radius a library sets.
 
-- **Nest by the gap**: put a box 4px inside a control box and give it `rounded-inner`; a window whose inner rows sit 16px in takes `rounded-window`, and a dialog, padded wider, takes the same. A thumbnail at the edge of a chip sits flush and takes the chip's corners rather than a radius of its own.
+- **Nest by the gap**: put a box 4px inside a control box and give it `rounded-inner`; a window whose inner rows sit 16px in takes `rounded-window`, and a dialog, padded wider, takes the same. A chip's media tile sits 4px inside the chip with `rounded-tile`, the same 4px on every side.
 - **Frames are a 1px line**: `FrameEdges` draws the outline of every window and field as a 1px line in its text color, `inset: 0` on the parent, with `border-radius: inherit`, so a component sets its radius once on itself. A sheet draws the one vertical edge that faces the page (`FrameSide`).
 - **Who draws one**: every layer-2 window, every field (input, textarea, input group, select and combobox triggers, the command input) and the outline button.
 - **Colors**: windows `border`, fields `input`; focus turns a field's line to `ring` (the text color), invalid to `destructive`; the outline button lights to `foreground` on hover.
@@ -213,7 +214,7 @@ Per item:
 - `choice-card`: what an agent asks, or a permission it needs, in the composer's place until it is answered. It is a window (it stands over the transcript). Options are muted rows with a label and an optional second line. A card with one single-pick question answers on a tap and has no send button; `pressed` and `multiple` add the circle or square mark and the card ends in `ChoiceCardActions`. `ChoiceCardDetail` shows the request verbatim (a command, a path) in caption size. The list is named by the title, or by the detail when there is none; several questions in one card each sit in a `ChoiceQuestion`. With marks an option is a radio (`single` on the list) or a checkbox; without, a button that answers. The outline is `FrameEdges`, as on every window.
 - `code-input`: a one-time code in title size, upper case, no autocorrect, `autocomplete="one-time-code"`. With `match`, a paste keeps only the last match in the pasted text.
 - `banner`: one muted line that asks once, its actions at the end; it leaves when answered. It is not for errors or results (`sonner`).
-- `composer` tray and files: `ComposerTray` takes the first line of the frame when it holds something (the `ReplyQuote` being answered on a line of its own, then attachment chips, which wrap) and is gone when empty. Chips sit 4px inside the frame, as the send button does, so their inner radius nests in the frame's control radius; an attachment's thumbnail sits flush on its left and takes its corners. `ComposerAttach` is a ghost paperclip that opens the file picker and hands the files to `onFiles`.
+- `composer` tray and files: `ComposerTray` takes the first line of the frame when it holds something (the `ReplyQuote` being answered on a line of its own, then attachment chips, which wrap) and is gone when empty. Everything in the composer starts on one left line and ends on one right line, both 4px inside the frame: the quote's rule, the chips, the paperclip's button and the send button; the quote's dismiss button ends where send does. Chips nest their inner radius in the frame's control radius, and an attachment's media tile sits 4px inside its chip with `rounded-tile`. `ComposerAttach` is a ghost paperclip that opens the file picker and hands the files to `onFiles`.
 - `reaction`: one 32px pill per emoji with its count, muted; the person's own reaction is the inverted pill, and a tap toggles it. An invisible 4px margin makes each pill a 40px target without changing the row. `ReactionAdd` opens the caller's picker. The row follows the message's side.
 - `reply-quote`: the message a reply answers, its author in medium weight and its first two lines in secondary text, behind a 2px rule in `muted-foreground`. It sits at the top of the reply's bubble, or in the composer's tray with a button that drops it.
 - A reply that is on its way is a `Spinner` beside a muted word in a ghost `Bubble`; there is no separate item.
