@@ -1,0 +1,39 @@
+name: swift
+
+# ZyxUI on its own workflow: release ships the website once ci.yml passes, and
+# a queue on the Mac runner must not hold the website back. It runs only when
+# the Swift side or the page fixtures it decodes change.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "swift/**"
+      - "Package.swift"
+      - "registry/zyx/page/**"
+      - ".github/workflows/swift.yml"
+  push:
+    branches: [main]
+    paths:
+      - "swift/**"
+      - "Package.swift"
+      - "registry/zyx/page/**"
+      - ".github/workflows/swift.yml"
+
+# One run per ref: a newer push cancels the older run, so main keeps only its latest.
+concurrency:
+  group: swift-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ZyxUI, the SwiftUI side: the page fixtures decode and convert as on the web, and it builds for iOS.
+  swift:
+    # The lab's Mac Studio, one Tart VM per job (zyx-tw/runner).
+    runs-on: zyx-macos
+    steps:
+      - uses: actions/checkout@v5
+      - name: Toolchain
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          swift --version
+      - run: swift test
+      - run: xcodebuild -scheme ZyxUI -destination "generic/platform=iOS Simulator" build -quiet
