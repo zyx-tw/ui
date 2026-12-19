@@ -575,12 +575,12 @@ function CodeInputDemo() {
   return (
     <div className="flex w-full max-w-xs flex-col gap-3">
       <CodeInput
-        aria-label="Sign-in code"
+        aria-label="Login code"
         match={/[A-Z0-9]{4}-?[A-Z0-9]{4}/}
         value={code}
         onValueChange={setCode}
       />
-      <Button disabled={!code}>Sign in</Button>
+      <Button disabled={!code}>Login</Button>
     </div>
   );
 }
