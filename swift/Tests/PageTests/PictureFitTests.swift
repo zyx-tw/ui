@@ -42,4 +42,21 @@ struct PictureFitTests {
         #expect(abs(CGFloat(image.width) - fit.width) < 1, "drawn \(image.width)x\(image.height) for \(pixels)")
         #expect(abs(CGFloat(image.height) - fit.height) < 1, "drawn \(image.width)x\(image.height) for \(pixels)")
     }
+
+    /// SPEC, Pictures 3: half its pixels, so it stays sharp; an old 1x capture keeps its own size, up to 390.
+    @Test(arguments: [(CGFloat(2560), CGFloat(1280)), (1170, 585), (780, 390), (390, 390), (300, 300), (600, 390)])
+    func aPictureShowsNoWiderThanHalfItsPixels(pixels: CGFloat, widest: CGFloat) {
+        #expect(WholeImage.widest(pixels: pixels) == widest)
+    }
+
+    /// The frame of an `images` picture, offered more than it may take, is its widest and keeps its proportion.
+    @Test func aCappedFrameIsNarrowerThanItsCell() throws {
+        let view = PictureFrame(ratio: 2, cap: nil, widest: WholeImage.widest(pixels: 600)) { Color.red }
+        let renderer = ImageRenderer(content: view)
+        renderer.proposedSize = ProposedViewSize(width: 1000, height: nil)
+        renderer.scale = 1
+        let image = try #require(renderer.cgImage)
+        #expect(image.width == 390)
+        #expect(image.height == 195)
+    }
 }
