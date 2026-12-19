@@ -42,7 +42,7 @@ function ChoiceCardDetail({
     <pre
       data-slot="choice-card-detail"
       className={cn(
-        "max-h-40 overflow-auto rounded-inner bg-muted px-3 py-2 font-mono text-caption whitespace-pre text-muted-foreground",
+        "max-h-40 overflow-auto rounded-inner bg-muted px-3 py-2 font-mono text-caption break-words whitespace-pre-wrap text-muted-foreground",
         className
       )}
       {...props}

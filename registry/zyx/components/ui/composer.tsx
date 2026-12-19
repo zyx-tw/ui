@@ -42,7 +42,6 @@ function ComposerInput({
     <textarea
       data-slot="composer-input"
       rows={1}
-      enterKeyHint="send"
       className={cn(
         "field-sizing-content max-h-80 min-h-10 min-w-0 flex-1 resize-none overflow-y-auto overscroll-contain bg-transparent px-2 py-2 text-body outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
         className
@@ -52,6 +51,9 @@ function ComposerInput({
         if (event.defaultPrevented || event.key !== "Enter" || event.shiftKey)
           return
         if (event.nativeEvent.isComposing || event.keyCode === 229) return
+        // A touch keyboard's return key breaks the line, as in a phone's
+        // messages app; the send button sends.
+        if (!matchMedia("(hover: hover)").matches) return
         event.preventDefault()
         event.currentTarget.form?.requestSubmit()
       }}

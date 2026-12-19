@@ -1331,7 +1331,8 @@
       "registryDependencies": [
         "https://ui.zyx.tw/r/utils.json",
         "https://ui.zyx.tw/r/button.json",
-        "https://ui.zyx.tw/r/frame.json"
+        "https://ui.zyx.tw/r/frame.json",
+        "https://ui.zyx.tw/r/field-trigger.json"
       ]
     },
     {
