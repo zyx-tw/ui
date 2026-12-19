@@ -81,7 +81,7 @@ bun install
 bun run typecheck && bun run lint && bun run format:check && bun run test:page
 ```
 
-CI runs the typecheck, lint, Prettier, the token rules, the tests, `swift test` and the build. A merge to main deploys the image.
+CI runs the typecheck, lint, Prettier, the token rules, the tests and the build. A merge to main deploys the image once that passes. `swift test` and the iOS build run in their own workflow, only when `swift/`, `Package.swift` or the page fixtures change, so a queue on the Mac runner never holds back the website.
 
 ## License
 
