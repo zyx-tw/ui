@@ -99,7 +99,7 @@ function ComposerTray({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="composer-tray"
       className={cn(
-        "flex w-full min-w-0 basis-full flex-wrap gap-1 empty:hidden [&>[data-slot=reply-quote]]:my-1 [&>[data-slot=reply-quote]]:max-w-none",
+        "flex w-full min-w-0 basis-full flex-wrap gap-1 empty:hidden [&>[data-slot=reply-quote]]:my-1",
         className
       )}
       {...props}

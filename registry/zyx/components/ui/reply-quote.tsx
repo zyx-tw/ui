@@ -21,12 +21,12 @@ function ReplyQuote({
     <blockquote
       data-slot="reply-quote"
       className={cn(
-        "flex w-full max-w-measure min-w-0 items-start gap-2 border-l-2 border-muted-foreground pl-3 text-body",
+        "flex w-full min-w-0 items-start gap-2 border-l-2 border-muted-foreground pl-3 text-body",
         className
       )}
       {...props}
     >
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex max-w-measure min-w-0 flex-1 flex-col">
         <cite className="truncate font-medium not-italic">{author}</cite>
         <span className="line-clamp-2 wrap-break-word text-muted-foreground">
           {children}
