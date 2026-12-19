@@ -206,6 +206,11 @@ Per item:
 - `ascii`: a canvas that redraws any source (image, video, camera, canvas or a field function) as cells, with a WebGL pass for bloom, a chromatic split, scanlines and glitch. Glow is allowed here only: it is the phosphor of the picture, not a shadow on chrome. Pass `sharedField` around an expensive field so several canvases render it once per frame. Without WebGL it draws the cells with no effects.
 - `toolbar`: a window of 40px controls over a working surface, 4px around them.
 - `page-decode`: see Motion. Text inside a `scramble-text` is left to it; text nodes of symbols alone (an ASCII frame) are left to their owners.
+- `composer`: one framed row, the field and a 40px send button. The field grows to 12 lines (`max-h-80`) and then scrolls inside itself. Enter sends through the form, Shift+Enter breaks the line, and Enter while an input method composes never sends. Pressing send keeps the field focused, so a phone keeps its keyboard up.
+- `choice-card`: what an agent asks, or a permission it needs, in the composer's place until it is answered. It is a window (it stands over the transcript). Options are muted rows with a label and an optional second line. A card with one single-pick question answers on a tap and has no send button; `pressed` and `multiple` add the circle or square mark and the card ends in `ChoiceCardActions`. `ChoiceCardDetail` shows the request verbatim (a command, a path) in caption size.
+- `code-input`: a one-time code in title size, upper case, no autocorrect, `autocomplete="one-time-code"`. With `match`, a paste keeps only the last match in the pasted text.
+- `banner`: one muted line that asks once, its actions at the end; it leaves when answered. It is not for errors or results (`sonner`).
+- A reply that is on its way is a `Spinner` beside a muted word in a ghost `Bubble`; there is no separate item.
 - `shell`: `Command` (a muted `$ ` prompt, then the command), `Cursor` (a blinking block) and `RequestedPath` (the path a 404 was asked for, filled in on the client).
 
 ## Content

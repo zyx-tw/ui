@@ -48,11 +48,11 @@ mount(html`<${App} />`)
 
 ## Rules
 
-1. Load both files from ui.zyx.tw. Never copy the theme into the page.
+1. Load both files from ui.zyx.tw. Never copy the theme into the page. A product that must open without a network (a Home Screen app) ships a pinned copy of the two files and refreshes it from here; it still never edits them.
 2. Pass `className`, not `class`, to a component.
 3. Use the components for controls: `Select` for a filter with several values, `Button`, `Toggle`, `Tabs`, `Switch`.
 4. Write layout with the utilities (`flex`, `grid`, `gap-4`, `text-caption`, `bg-muted`). Never write a color, a font size or a radius of your own.
 5. `Page` draws the column and the title. dev.zyx.tw draws the corners over the page.
 6. A data value that needs a color takes `data-low`, `data-mid` or `data-high`, and the value is also written.
 
-`ui` holds Page, SectionTitle, Badge, Button, Frame, the Select parts, Separator, Skeleton, Spinner, Switch, the Table parts, the Tabs parts, Toggle and the Tooltip parts. `version` is 1. A breaking change ships as v2 and leaves v1 where it is.
+`ui` holds Page, SectionTitle, Badge, the Banner parts, Bubble, the ChoiceCard parts, CodeInput, the Composer parts, Input, the Message parts, Button, Frame, the Select parts, Separator, Skeleton, Spinner, Switch, the Table parts, the Tabs parts, Toggle and the Tooltip parts. `version` is 1. A breaking change ships as v2 and leaves v1 where it is.

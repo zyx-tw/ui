@@ -22,6 +22,29 @@ import { cn } from "../lib/utils";
 import { column, enterRow, page } from "../lib/layout";
 import { SectionTitle } from "../components/section-title";
 import { Badge } from "../components/ui/badge";
+import { Banner, BannerActions, BannerText } from "../components/ui/banner";
+import { Bubble } from "../components/ui/bubble";
+import {
+  ChoiceCard,
+  ChoiceCardActions,
+  ChoiceCardDetail,
+  ChoiceCardTitle,
+  ChoiceList,
+  ChoiceOption,
+} from "../components/ui/choice-card";
+import { CodeInput } from "../components/ui/code-input";
+import {
+  Composer,
+  ComposerInput,
+  ComposerSend,
+} from "../components/ui/composer";
+import { Input } from "../components/ui/input";
+import {
+  Message,
+  MessageContent,
+  MessageFooter,
+  MessageGroup,
+} from "../components/ui/message";
 import { Button } from "../components/ui/button";
 import { Frame } from "../components/ui/frame";
 import {
@@ -95,7 +118,13 @@ function Page({
   );
 }
 
-/** Renders `node` into #app (made when missing), inside the tooltip provider. */
+const roots = new WeakMap<Element, ReturnType<typeof createRoot>>();
+
+/**
+ * Renders `node` into #app (made when missing), inside the tooltip provider.
+ * Called again with the same element, it updates what is there, so a page
+ * can redraw from its own state.
+ */
 function mount(node: React.ReactNode, into?: Element | null) {
   let root = into ?? document.getElementById("app");
   if (!root) {
@@ -103,13 +132,37 @@ function mount(node: React.ReactNode, into?: Element | null) {
     root.id = "app";
     document.body.append(root);
   }
-  createRoot(root).render(<TooltipProvider>{node}</TooltipProvider>);
+  let reactRoot = roots.get(root);
+  if (!reactRoot) {
+    reactRoot = createRoot(root);
+    roots.set(root, reactRoot);
+  }
+  reactRoot.render(<TooltipProvider>{node}</TooltipProvider>);
 }
 
 const ui = {
   Page,
   SectionTitle,
   Badge,
+  Banner,
+  BannerActions,
+  BannerText,
+  Bubble,
+  ChoiceCard,
+  ChoiceCardActions,
+  ChoiceCardDetail,
+  ChoiceCardTitle,
+  ChoiceList,
+  ChoiceOption,
+  CodeInput,
+  Composer,
+  ComposerInput,
+  ComposerSend,
+  Input,
+  Message,
+  MessageContent,
+  MessageFooter,
+  MessageGroup,
   Button,
   Frame,
   Select,
