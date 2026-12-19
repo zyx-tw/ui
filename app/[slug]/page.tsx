@@ -90,7 +90,9 @@ export default async function ComponentPage({
       className={cn(
         column,
         page,
-        "flex flex-1 flex-col items-center justify-center text-center"
+        // The footer is in the flow now: the bottom space it took from
+        // `page` comes back, so a page that fit the screen still fits.
+        "flex flex-1 flex-col items-center justify-center pb-28 text-center"
       )}
     >
       <h1

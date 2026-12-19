@@ -24,7 +24,7 @@ export function SiteHeader({
   const title = titles[name];
   return (
     <TopCorners
-      fade
+      scrolls
       trail={[{ label: "UI", href: "/" }, ...(title ? [{ label: title }] : [])]}
       className={enterRow(0)}
       nav={
