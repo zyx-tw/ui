@@ -176,6 +176,10 @@ function Prompt({ children }: { children: React.ReactNode }) {
   )
 }
 
+// The dot before a tool call or a reply. U+FE0E and font-variant-emoji ask
+// for the text form: without them iOS Safari draws U+23FA as a color emoji.
+const BULLET = "\u23fa\ufe0e"
+
 // A tool call: a dot, the tool and its arguments, then the result hanging
 // under a ⎿. While it runs the dot blinks and the result says Running….
 function Tool({
@@ -196,7 +200,7 @@ function Tool({
       <Line className="flex">
         <span
           className={cn(
-            "w-cells-2 shrink-0",
+            "w-cells-2 shrink-0 [font-variant-emoji:text]",
             running
               ? "text-muted-foreground motion-safe:animate-cursor"
               : step.error
@@ -204,7 +208,7 @@ function Tool({
                 : "text-data-low"
           )}
         >
-          ⏺
+          {BULLET}
         </span>
         <span className="min-w-0">
           <span className="font-medium">{step.name}</span>
@@ -240,7 +244,9 @@ function Reply({ rows }: { rows: string[] }) {
       {rows.map((row, index) =>
         index === 0 ? (
           <Line key={index} className="flex">
-            <span className="w-cells-2 shrink-0">⏺</span>
+            <span className="w-cells-2 shrink-0 [font-variant-emoji:text]">
+              {BULLET}
+            </span>
             <span className="min-w-0">{row}</span>
           </Line>
         ) : (
