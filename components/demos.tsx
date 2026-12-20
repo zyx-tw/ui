@@ -707,49 +707,46 @@ function CodeInputDemo() {
 }
 
 // An app mounts WindowProvider in its root layout with its viewers; the demo
-// mounts its own.
+// mounts its own. The picture opens from a descriptor, the page from a plain
+// Window; both stay open together, overlap and come to the front.
 const WINDOW_VIEWERS = { image: ImageViewer, web: WebViewer };
 
-const AWARD_PHOTO = {
+const WINDOW_SHOT = {
   kind: "image",
-  title: "Award ceremony",
-  props: { src: "/avatar.jpg", alt: "Receiving the award on stage" },
+  title: "Glyph Chart",
+  props: {
+    src: "/images/window-glyph-chart.jpg",
+    alt: "Glyph charts: a braille load chart, spending columns and disk meters",
+  },
 };
 
 function WindowDemo() {
   return (
     <WindowProvider viewers={WINDOW_VIEWERS}>
-      <div className="flex flex-col items-center gap-6">
-        <AwardLine />
-        <Window>
-          <WindowTrigger render={<Button variant="outline" />}>
-            Notes
-          </WindowTrigger>
-          <WindowContent title="Notes">
-            <p className="max-w-measure">
-              Solder, flux and a spare fan for the bench.
-            </p>
-          </WindowContent>
-        </Window>
-      </div>
+      <WindowLinks />
     </WindowProvider>
   );
 }
 
-function AwardLine() {
+function WindowLinks() {
   const windows = useWindows();
   return (
-    <p>
-      Won{" "}
+    <div className="flex gap-6">
       <button
         type="button"
         aria-haspopup="dialog"
         className="terminal-link"
-        onClick={(event) => windows.open(AWARD_PHOTO, event.currentTarget)}
+        onClick={(event) => windows.open(WINDOW_SHOT, event.currentTarget)}
       >
-        1st place in computer repair
+        {WINDOW_SHOT.title}
       </button>
-    </p>
+      <Window>
+        <WindowTrigger className="terminal-link">Button</WindowTrigger>
+        <WindowContent title="Button">
+          <WebViewer src="/button" title="The Button page" />
+        </WindowContent>
+      </Window>
+    </div>
   );
 }
 

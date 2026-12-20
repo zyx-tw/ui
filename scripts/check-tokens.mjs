@@ -38,6 +38,9 @@ const exempt = {
   // A picture keeps its own proportion (page SPEC, Pictures): one taller
   // than the height cap takes a width computed from its size, inline.
   "registry/zyx/components/page-blocks.tsx": ["inline style"],
+  // A window's viewer opens at its content's ratio, no taller than 70% of
+  // the viewport: the width cap comes from the image's size, inline.
+  "registry/zyx/components/ui/window.tsx": ["inline style"],
   // The GitHub contribution grid is data: one character per day, laid out by
   // inline grid columns and set at the size that makes a week one column.
   "registry/zyx/components/status.tsx": [
