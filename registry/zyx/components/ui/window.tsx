@@ -255,6 +255,8 @@ function WindowPopup({
   } | null>(null)
   const [maximized, setMaximized] = React.useState(false)
   const fitWidth = React.useRef("")
+  // Once the reader moves or maximizes the window, it stays where they put it.
+  const settled = React.useRef(false)
 
   const place = (x: number, y: number) =>
     move(ref.current, offset.current, x, y)
@@ -264,12 +266,30 @@ function WindowPopup({
   React.useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
-    move(element, offset.current, 0, 0)
     const anchor = openerRef.current ?? triggerRef?.current
-    if (anchor?.isConnected && isWide()) {
-      const spot = besideAnchor(element, anchor)
-      if (spot) move(element, offset.current, spot.x, spot.y)
+    // Content that finds its size later (an image that loads, a lazy viewer)
+    // places the window again, until the reader moves it.
+    let placed = { width: 0, height: 0 }
+    const placeBeside = () => {
+      element.style.width = ""
+      move(element, offset.current, 0, 0)
+      if (anchor?.isConnected && isWide()) {
+        const spot = besideAnchor(element, anchor)
+        if (spot) move(element, offset.current, spot.x, spot.y)
+      }
+      placed = { width: element.offsetWidth, height: element.offsetHeight }
     }
+    placeBeside()
+    const observer = new ResizeObserver(() => {
+      if (settled.current || element.hasAttribute("data-maximized")) return
+      if (
+        element.offsetWidth === placed.width &&
+        element.offsetHeight === placed.height
+      )
+        return
+      placeBeside()
+    })
+    observer.observe(element)
     raise(element)
     const notify = onPopupRef.current
     notify?.(element)
@@ -283,6 +303,7 @@ function WindowPopup({
     }
     window.addEventListener("resize", keepInside)
     return () => {
+      observer.disconnect()
       window.removeEventListener("resize", keepInside)
       drop(element)
       notify?.(null)
@@ -292,6 +313,7 @@ function WindowPopup({
   const toggleMaximized = () => {
     const element = ref.current
     if (!element) return
+    settled.current = true
     const before = element.getBoundingClientRect()
     // A width set to fit beside the trigger steps aside while maximized.
     if (!maximized) {
@@ -323,6 +345,7 @@ function WindowPopup({
     const element = ref.current
     if (!element || maximized || event.button !== 0 || !isWide()) return
     if ((event.target as Element).closest("button")) return
+    settled.current = true
     const { x, y } = offset.current
     const limit = reach(element, offset.current)
     drag.current = {
@@ -598,7 +621,9 @@ function ImageViewer({
   width?: number
   height?: number
 }) {
-  const ratio = width && height ? width / height : undefined
+  // Without a size, the ratio comes from the file once it loads.
+  const [loaded, setLoaded] = React.useState<number>()
+  const ratio = width && height ? width / height : loaded
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -607,6 +632,11 @@ function ImageViewer({
       alt={alt}
       width={width}
       height={height}
+      onLoad={(event) => {
+        const { naturalWidth, naturalHeight } = event.currentTarget
+        if (naturalWidth && naturalHeight)
+          setLoaded(naturalWidth / naturalHeight)
+      }}
       style={ratio ? { maxWidth: widestAt(ratio) } : undefined}
       className="mx-auto block h-auto w-full rounded-inner in-data-maximized:h-full in-data-maximized:max-w-none! in-data-maximized:object-contain"
     />

@@ -173,7 +173,10 @@ import {
 import {
   ImageViewer,
   WebViewer,
+  Window,
+  WindowContent,
   WindowProvider,
+  WindowTrigger,
   useWindows,
 } from "@/registry/zyx/components/ui/window";
 import { Skeleton } from "@/registry/zyx/components/ui/skeleton";
@@ -678,24 +681,17 @@ function CodeInputDemo() {
 }
 
 // An app mounts WindowProvider in its root layout with its viewers; the demo
-// mounts its own. Both windows open together, overlap and come to the front.
+// mounts its own. The picture opens from a descriptor, the page from a plain
+// Window; both stay open together, overlap and come to the front.
 const WINDOW_VIEWERS = { image: ImageViewer, web: WebViewer };
 
 const WINDOW_SHOT = {
   kind: "image",
   title: "Glyph Chart",
   props: {
-    src: "/window/glyph-chart.jpg",
+    src: "/images/window-glyph-chart.jpg",
     alt: "The Glyph Chart page: a braille load chart, spending columns and disk meters",
-    width: 1200,
-    height: 750,
   },
-};
-
-const WINDOW_PAGE = {
-  kind: "web",
-  title: "Button",
-  props: { src: "/button", title: "The Button page" },
 };
 
 function WindowDemo() {
@@ -708,19 +704,25 @@ function WindowDemo() {
 
 function WindowLinks() {
   const windows = useWindows();
-  const link = (descriptor: typeof WINDOW_SHOT | typeof WINDOW_PAGE) => (
-    <button
-      type="button"
-      aria-haspopup="dialog"
-      className="terminal-link"
-      onClick={(event) => windows.open(descriptor, event.currentTarget)}
-    >
-      {descriptor.title}
-    </button>
-  );
   return (
     <p className="text-center">
-      Open {link(WINDOW_SHOT)} as a picture and {link(WINDOW_PAGE)} as a page.
+      Open{" "}
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        className="terminal-link"
+        onClick={(event) => windows.open(WINDOW_SHOT, event.currentTarget)}
+      >
+        {WINDOW_SHOT.title}
+      </button>{" "}
+      as a picture and{" "}
+      <Window>
+        <WindowTrigger className="terminal-link">Button</WindowTrigger>
+        <WindowContent title="Button">
+          <WebViewer src="/button" title="The Button page" />
+        </WindowContent>
+      </Window>{" "}
+      as a page.
     </p>
   );
 }
