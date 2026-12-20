@@ -721,9 +721,16 @@ const WINDOW_SHOT = {
 };
 
 function WindowDemo() {
+  const [xp, setXp] = useState(false);
   return (
-    <WindowProvider viewers={WINDOW_VIEWERS}>
-      <WindowLinks />
+    <WindowProvider viewers={WINDOW_VIEWERS} skin={xp ? "xp" : "plain"}>
+      <div className="flex flex-col items-center gap-6">
+        <Label>
+          <Switch checked={xp} onCheckedChange={setXp} />
+          XP skin
+        </Label>
+        <WindowLinks />
+      </div>
     </WindowProvider>
   );
 }
