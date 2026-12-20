@@ -211,6 +211,10 @@ import {
   type SessionTurn,
 } from "@/registry/zyx/components/agent-session";
 import {
+  ClaudeCode,
+  type ClaudeCodeStep,
+} from "@/registry/zyx/components/claude-code";
+import {
   Banner,
   BannerActions,
   BannerText,
@@ -476,6 +480,28 @@ function StarMapDemo() {
 }
 
 // One session with Carrel: a machine, SSH, a public name and a snapshot.
+const CLAUDE_CODE: ClaudeCodeStep[] = [
+  { type: "user", text: "Start a small machine called sandbox" },
+  {
+    type: "tool",
+    name: "carrel - machine_create (MCP)",
+    args: 'name: "sandbox", size: "small"',
+    result: "running: 2 vCPU, 4 GB, 20 GB",
+  },
+  {
+    type: "assistant",
+    text: ["sandbox is up, and your SSH key is on it.", "ssh sandbox.demo"],
+  },
+  { type: "user", text: "Install nginx on it" },
+  {
+    type: "tool",
+    name: "Bash",
+    args: 'ssh sandbox.demo "sudo apt install -y nginx"',
+    result: ["Setting up nginx (1.26.3-3) ...", "nginx is active (running)"],
+  },
+  { type: "assistant", text: "nginx is serving on port 80." },
+];
+
 const SESSION: SessionTurn[] = [
   {
     prompt: "Start a small machine called sandbox",
@@ -728,6 +754,9 @@ function AwardLine() {
 }
 
 const DEMOS: Record<string, React.ReactNode> = {
+  "claude-code": (
+    <ClaudeCode steps={CLAUDE_CODE} label="claude" className="w-full" />
+  ),
   "agent-session": (
     <AgentSession turns={SESSION} label="claude" className="w-full" />
   ),

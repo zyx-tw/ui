@@ -209,6 +209,17 @@
   }
 }
 
+/* claude-code: widths and indents in character cells. */
+@utility pl-cells-* {
+  padding-inline-start: calc(--value(integer) * 1ch);
+}
+@utility w-cells-* {
+  width: calc(--value(integer) * 1ch);
+}
+@utility gap-cells-* {
+  column-gap: calc(--value(integer) * 1ch);
+}
+
 /* Keyframes of scramble-text and mask-reveal; each item also ships its own in registry.json. */
 @keyframes scramble-text-hold {
   0%,
