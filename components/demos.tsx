@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import { toast } from "sonner";
 import {
@@ -185,7 +185,10 @@ import {
 import { Skeleton } from "@/registry/zyx/components/ui/skeleton";
 import { Slider } from "@/registry/zyx/components/ui/slider";
 import { notify } from "@/registry/zyx/components/ui/sonner";
-import { Screensaver } from "@/registry/zyx/components/ui/screensaver";
+import {
+  Screensaver,
+  useScreensaver,
+} from "@/registry/zyx/components/ui/screensaver";
 import { Switch } from "@/registry/zyx/components/ui/switch";
 import {
   Table,
@@ -795,15 +798,29 @@ function PagesViewer() {
 
 function ScreensaverDemo() {
   const [on, setOn] = useState(false);
+  const [here, setHere] = useState(false);
+  const mark = useRef<HTMLSpanElement>(null);
+  useScreensaver(mark, { idle: 120, active: here, onActiveChange: setHere });
   return (
-    <>
-      <Button variant="outline" onClick={() => setOn(true)}>
-        Start
-      </Button>
+    <div className="flex flex-col items-center gap-6">
+      <span
+        ref={mark}
+        className="font-heading text-display font-medium select-none"
+      >
+        zyx
+      </span>
+      <div className="flex gap-3" data-screensaver-hide>
+        <Button variant="outline" onClick={() => setOn(true)}>
+          Start
+        </Button>
+        <Button variant="outline" onClick={() => setHere(true)}>
+          In place
+        </Button>
+      </div>
       <Screensaver idle={120} active={on} onActiveChange={setOn}>
         <span className="font-heading text-display font-medium">zyx</span>
       </Screensaver>
-    </>
+    </div>
   );
 }
 
