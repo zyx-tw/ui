@@ -525,6 +525,7 @@ export function ClaudeCode({
   loop = true,
   skin = "page",
   title,
+  scroll = false,
   className,
 }: {
   steps: ClaudeCodeStep[]
@@ -542,12 +543,29 @@ export function ClaudeCode({
   skin?: "page" | "terminal"
   /** The terminal's title bar; "<cwd> \u2014 claude" by default. */
   title?: string
+  /** Keep the height the className gives the window: the session scrolls
+   * inside it from the top, follows the newest row while it plays, and the
+   * input box stays at the bottom, as in a terminal. Otherwise the window is
+   * as tall as the finished session. */
+  scroll?: boolean
   className?: string
 }) {
   const beats = React.useMemo(() => beatsOf(steps), [steps])
   const still = useReducedMotion()
   const root = React.useRef<HTMLDivElement>(null)
   const [at, setAt] = React.useState<{ beat: number; ms: number } | null>(null)
+  const scroller = React.useRef<HTMLDivElement>(null)
+  // Whether the scrolling session follows its newest row: it does until the
+  // reader scrolls up, and again once they scroll back to the end or the
+  // session starts over.
+  const follow = React.useRef(true)
+
+  React.useLayoutEffect(() => {
+    const el = scroller.current
+    if (!scroll || !el || !at) return
+    if (at.beat === 0) follow.current = true
+    if (follow.current) el.scrollTop = el.scrollHeight
+  }, [scroll, at])
 
   React.useEffect(() => {
     if (still || !root.current || beats.length === 0) return
@@ -597,12 +615,14 @@ export function ClaudeCode({
   const current = at && !still ? beats[at.beat] : null
 
   let live: React.ReactNode = null
+  let liveRows: React.ReactNode = null
+  let liveInput: React.ReactNode = null
   if (current && at) {
     const typed = current.keys?.reduce(
       (shown, key) => (key.at <= at.ms ? key : shown),
       current.keys[0]
     )
-    live = (
+    liveRows = (
       <>
         <Session
           steps={steps}
@@ -613,13 +633,21 @@ export function ClaudeCode({
         {current.working && (
           <Working verb={current.verb} ms={current.turn + at.ms} />
         )}
+      </>
+    )
+    liveInput = (
+      <InputBox
+        value={typed?.text}
+        composing={typed?.composing}
+        busy={current.working}
+        placeholder={placeholder}
+      />
+    )
+    live = (
+      <>
+        {liveRows}
         <Gap />
-        <InputBox
-          value={typed?.text}
-          composing={typed?.composing}
-          busy={current.working}
-          placeholder={placeholder}
-        />
+        {liveInput}
       </>
     )
   }
@@ -646,6 +674,29 @@ export function ClaudeCode({
           {live}
         </div>
       )}
+    </>
+  )
+
+  // The scrolling session: the finished session stays the text a screen
+  // reader reads, and the live one draws in its place while it plays.
+  const scrolling = (
+    <>
+      <div
+        ref={scroller}
+        data-slot="claude-code-scroll"
+        tabIndex={0}
+        onScroll={(event) => {
+          const el = event.currentTarget
+          follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24
+        }}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <div className={cn(live && "sr-only")}>
+          <Session steps={steps} shown={steps.length} welcome={welcome} />
+        </div>
+        {live && <div aria-hidden="true">{liveRows}</div>}
+      </div>
+      {liveInput ?? <InputBox placeholder={placeholder} />}
     </>
   )
 
@@ -682,7 +733,11 @@ export function ClaudeCode({
             {title ?? `${cwd}${TITLE_SEP}claude`}
           </span>
         </div>
-        <div className="grid min-h-0 flex-1 grid-rows-1 p-4">{layers}</div>
+        {scroll ? (
+          <div className="flex min-h-0 flex-1 flex-col p-4">{scrolling}</div>
+        ) : (
+          <div className="grid min-h-0 flex-1 grid-rows-1 p-4">{layers}</div>
+        )}
       </div>
     )
 
@@ -691,12 +746,13 @@ export function ClaudeCode({
       ref={root}
       data-slot="claude-code"
       className={cn(
-        "relative grid grid-rows-1 rounded-control px-4 pt-6 pb-4 text-left font-mono text-caption",
+        "relative rounded-control px-4 pt-6 pb-4 text-left font-mono text-caption",
+        scroll ? "flex flex-col" : "grid grid-rows-1",
         className
       )}
     >
       <FrameEdges label={label} />
-      {layers}
+      {scroll ? scrolling : layers}
     </div>
   )
 }
