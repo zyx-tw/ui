@@ -665,9 +665,18 @@ export function ClaudeCode({
           className="relative flex h-10 shrink-0 items-center justify-center px-20"
         >
           <span aria-hidden="true" className="absolute left-4 flex gap-2">
-            <span data-slot="claude-code-light" className="size-3 rounded-full" />
-            <span data-slot="claude-code-light" className="size-3 rounded-full" />
-            <span data-slot="claude-code-light" className="size-3 rounded-full" />
+            <span
+              data-slot="claude-code-light"
+              className="size-3 rounded-full"
+            />
+            <span
+              data-slot="claude-code-light"
+              className="size-3 rounded-full"
+            />
+            <span
+              data-slot="claude-code-light"
+              className="size-3 rounded-full"
+            />
           </span>
           <span className="truncate text-muted-foreground">
             {title ?? `${cwd}${TITLE_SEP}claude`}

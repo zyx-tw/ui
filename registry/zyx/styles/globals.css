@@ -239,7 +239,9 @@
   --data-low: oklch(0.78 0.14 150);
   background: var(--background);
   color: var(--foreground);
-  box-shadow: 0 1px 2px oklch(0.24 0.012 60 / 12%), 0 16px 40px oklch(0.24 0.012 60 / 18%);
+  box-shadow:
+    0 1px 2px oklch(0.24 0.012 60 / 12%),
+    0 16px 40px oklch(0.24 0.012 60 / 18%);
 }
 [data-skin="terminal"] [data-slot="claude-code-bar"] {
   background: oklch(0.23 0.004 60);
