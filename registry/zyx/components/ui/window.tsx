@@ -515,8 +515,53 @@ function WindowPopup({
       >
         {children}
       </div>
-      {xp ? null : <FrameEdges />}
+      {/* Muted, not the border token, so the edge shows on a dark page too. */}
+      {xp ? null : <FrameEdges className="text-muted-foreground/40" />}
     </WindowPrimitive.Popup>
+  )
+}
+
+// A row of controls at the bottom of a viewer (page numbers, an open link).
+// The skin draws it: plain leaves it to the site's own classes, xp makes it
+// a status bar of push buttons.
+function WindowFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="window-footer"
+      className={cn("flex items-center gap-3 pt-3", className)}
+      {...props}
+    />
+  )
+}
+
+/** A control in a WindowFooter: a link with href, else a button. */
+function WindowAction({
+  className,
+  href,
+  ...props
+}: React.ComponentProps<"button"> & { href?: string }) {
+  const classes = cn(
+    "text-muted-foreground hover:text-foreground aria-pressed:text-foreground aria-[current=page]:text-foreground",
+    className
+  )
+  if (href)
+    return (
+      <a
+        data-slot="window-action"
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={classes}
+        {...(props as React.ComponentProps<"a">)}
+      />
+    )
+  return (
+    <button
+      data-slot="window-action"
+      type="button"
+      className={classes}
+      {...props}
+    />
   )
 }
 
@@ -777,8 +822,10 @@ export {
   ImageViewer,
   WebViewer,
   Window,
+  WindowAction,
   WindowClose,
   WindowContent,
+  WindowFooter,
   WindowProvider,
   WindowTrigger,
   useWindows,

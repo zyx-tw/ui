@@ -174,7 +174,9 @@ import {
   ImageViewer,
   WebViewer,
   Window,
+  WindowAction,
   WindowContent,
+  WindowFooter,
   WindowProvider,
   WindowTrigger,
   useWindows,
@@ -748,11 +750,42 @@ function WindowLinks() {
         {WINDOW_SHOT.title}
       </button>
       <Window>
-        <WindowTrigger className="terminal-link">Button</WindowTrigger>
-        <WindowContent title="Button">
-          <WebViewer src="/button" title="The Button page" />
+        <WindowTrigger className="terminal-link">Pages</WindowTrigger>
+        <WindowContent title="Pages">
+          <PagesViewer />
         </WindowContent>
       </Window>
+    </div>
+  );
+}
+
+// A viewer with controls at its bottom: the skin draws them.
+const PAGES = [
+  { src: "/button", title: "The Button page" },
+  { src: "/badge", title: "The Badge page" },
+];
+
+function PagesViewer() {
+  const [at, setAt] = useState(0);
+  const page = PAGES[at]!;
+  return (
+    <div className="flex flex-col">
+      <WebViewer src={page.src} title={page.title} />
+      <WindowFooter>
+        {PAGES.map((item, index) => (
+          <WindowAction
+            key={item.src}
+            aria-label={item.title}
+            aria-current={index === at ? "page" : undefined}
+            onClick={() => setAt(index)}
+          >
+            {index + 1}
+          </WindowAction>
+        ))}
+        <WindowAction href={page.src} className="ml-auto">
+          Open
+        </WindowAction>
+      </WindowFooter>
     </div>
   );
 }
