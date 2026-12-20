@@ -2201,6 +2201,33 @@
       ]
     },
     {
+      "name": "window",
+      "type": "registry:ui",
+      "title": "Window",
+      "description": "Floating windows over the page: drag, maximize, close, several at once; a provider opens them from plain descriptors through a table of viewers.",
+      "author": "zyx1121 (https://github.com/zyx1121)",
+      "categories": ["overlay"],
+      "docs": "Use when: Something to look at beside the page, such as a photo behind a link, that the reader moves, enlarges or keeps open next to another.\nNot for: A form or a choice that needs an answer; use dialog.\nGuide: https://ui.zyx.tw/window.md",
+      "meta": {
+        "useWhen": "Something to look at beside the page, such as a photo behind a link, that the reader moves, enlarges or keeps open next to another.",
+        "notFor": "A form or a choice that needs an answer; use dialog.",
+        "related": ["dialog", "sheet"]
+      },
+      "dependencies": ["@base-ui/react", "cn", "lucide-react"],
+      "registryDependencies": [
+        "https://ui.zyx.tw/r/utils.json",
+        "https://ui.zyx.tw/r/button.json",
+        "https://ui.zyx.tw/r/frame.json",
+        "https://ui.zyx.tw/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/zyx/components/ui/window.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
