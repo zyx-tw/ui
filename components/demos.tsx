@@ -1154,11 +1154,11 @@ const DEMOS: Record<string, React.ReactNode> = {
             title: "New visitor",
             body: "Someone else is on this page.",
             icon: <UserIcon className="size-4" />,
-            skin: "xp",
+            skin: "aqua",
           })
         }
       >
-        Notify XP
+        Notify Aqua
       </Button>
     </div>
   ),

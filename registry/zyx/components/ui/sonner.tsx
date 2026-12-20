@@ -58,8 +58,11 @@ interface NotifyOptions {
   body: React.ReactNode
   /** A small picture before the title: an avatar, a glyph. */
   icon?: React.ReactNode
-  /** "plain" is the zyx.tw window; "xp" a blue messenger popup. */
-  skin?: "plain" | "xp"
+  /**
+   * "plain" is the zyx.tw window; "aqua" a translucent dark panel in the
+   * style of the 2002 Mac desktop, with the close button on hover.
+   */
+  skin?: "plain" | "aqua"
   /** Milliseconds on screen; 5000 by default. */
   duration?: number
 }
@@ -132,7 +135,7 @@ function Notification({
       >
         {body}
       </p>
-      {skin === "xp" ? null : (
+      {skin === "aqua" ? null : (
         <FrameEdges className="text-muted-foreground/40" />
       )}
     </div>
