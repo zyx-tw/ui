@@ -76,7 +76,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/registry"
           cp -r out/r "$RUNNER_TEMP/registry/r"
           sed -i 's#https://ui.zyx.tw/r/\([a-z-]*\)\.json#http://localhost:8099/r/\1.json#g' "$RUNNER_TEMP"/registry/r/*.json
-          (cd "$RUNNER_TEMP/registry" && python3 -m http.server 8099 > /dev/null 2>&1 &)
+          # `shadcn add` fetches every item at once. `python3 -m http.server`
+          # listens with a backlog of 5, so the burst overflows it and requests
+          # fail with ECONNRESET; serve with a deep backlog instead.
+          (cd "$RUNNER_TEMP/registry" && python3 -c 'import http.server as h
+          class S(h.ThreadingHTTPServer): request_queue_size = 1024
+          S(("127.0.0.1", 8099), h.SimpleHTTPRequestHandler).serve_forever()' > /dev/null 2>&1 &)
           for i in $(seq 1 10); do curl -sf localhost:8099/r/base.json > /dev/null && break; sleep 1; done
           mkdir -p "$RUNNER_TEMP/consumer" && cd "$RUNNER_TEMP/consumer"
           bunx shadcn@latest init http://localhost:8099/r/base.json -t next -n app --no-monorepo -y
