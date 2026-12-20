@@ -2543,6 +2543,16 @@
           "transform": "translate(var(--saver-x), var(--saver-y)) rotateY(var(--saver-turn))",
           "transform-style": "preserve-3d",
           "will-change": "transform"
+        },
+        "[data-screensaver-hide]": {
+          "transition": "opacity 600ms ease-out"
+        },
+        "[data-screensaver] [data-screensaver-hide]": {
+          "opacity": "0",
+          "pointer-events": "none"
+        },
+        "html[data-screensaver]": {
+          "cursor": "none"
         }
       },
       "registryDependencies": ["https://ui.zyx.tw/r/utils.json"],
