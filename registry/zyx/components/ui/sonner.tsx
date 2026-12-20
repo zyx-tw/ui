@@ -58,26 +58,17 @@ interface NotifyOptions {
   body: React.ReactNode
   /** A small picture before the title: an avatar, a glyph. */
   icon?: React.ReactNode
-  /** "plain" is the zyx.tw window; "xp" a blue messenger popup. */
-  skin?: "plain" | "xp"
   /** Milliseconds on screen; 5000 by default. */
   duration?: number
 }
 
-function notify({
-  title,
-  body,
-  icon,
-  skin = "plain",
-  duration = 5000,
-}: NotifyOptions) {
+function notify({ title, body, icon, duration = 5000 }: NotifyOptions) {
   return toast.custom(
     (id) => (
       <Notification
         title={title}
         body={body}
         icon={icon}
-        skin={skin}
         onClose={() => toast.dismiss(id)}
       />
     ),
@@ -89,13 +80,11 @@ function Notification({
   title,
   body,
   icon,
-  skin,
   onClose,
 }: Omit<NotifyOptions, "duration"> & { onClose: () => void }) {
   return (
     <div
       data-slot="notification"
-      data-skin={skin}
       className="relative flex w-(--width) flex-col rounded-control bg-background font-sans text-body text-foreground shadow-window"
     >
       <div
@@ -132,9 +121,7 @@ function Notification({
       >
         {body}
       </p>
-      {skin === "xp" ? null : (
-        <FrameEdges className="text-muted-foreground/40" />
-      )}
+      <FrameEdges className="text-muted-foreground/40" />
     </div>
   )
 }
