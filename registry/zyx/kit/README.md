@@ -55,4 +55,4 @@ mount(html`<${App} />`)
 5. `Page` draws the column and the title. dev.zyx.tw draws the corners over the page.
 6. A data value that needs a color takes `data-low`, `data-mid` or `data-high`, and the value is also written.
 
-`ui` holds Page, SectionTitle, Badge, the Banner parts, Bubble, the ChoiceCard parts, CodeInput, the Composer parts, Input, the Message parts, the Reaction parts, ReplyQuote, Button, CopyButton, EmptyState, ErrorState, Frame, Stat, StatList, StatusDot, the Select parts, Separator, Skeleton, Spinner, Switch, the Table parts, the Tabs parts, Toggle and the Tooltip parts. `version` is 1. A breaking change ships as v2 and leaves v1 where it is.
+`ui` holds Page, SectionTitle, Badge, the Banner parts, Bubble, the ChoiceCard parts, CodeInput, the Composer parts, Input, the Message parts, the Reaction parts, ReplyQuote, Button, ClaudeCode, CopyButton, EmptyState, ErrorState, Frame, Stat, StatList, StatusDot, the Select parts, Separator, Skeleton, Spinner, Switch, the Table parts, the Tabs parts, Toggle and the Tooltip parts. `version` is 1. A breaking change ships as v2 and leaves v1 where it is.

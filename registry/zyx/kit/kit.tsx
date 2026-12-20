@@ -54,6 +54,7 @@ import { Button } from "../components/ui/button";
 import { CopyButton } from "../components/ui/copy-button";
 import { Stat, StatList } from "../components/ui/stat";
 import { StatusDot } from "../components/ui/status-dot";
+import { ClaudeCode } from "../components/claude-code";
 import { EmptyState } from "../components/empty-state";
 import { ErrorState } from "../components/error-state";
 import { Frame } from "../components/ui/frame";
@@ -182,6 +183,7 @@ const ui = {
   ReplyQuote,
   Button,
   CopyButton,
+  ClaudeCode,
   EmptyState,
   ErrorState,
   Frame,
