@@ -723,6 +723,7 @@ const WINDOW_VIEWERS = { image: ImageViewer, web: WebViewer };
 const WINDOW_SHOT = {
   kind: "image",
   title: "Glyph Chart",
+  link: { label: "Source", href: "/glyph-chart" },
   props: {
     src: "/images/window-glyph-chart.jpg",
     alt: "Glyph charts: a braille load chart, spending columns and disk meters",
@@ -777,7 +778,11 @@ function WindowLinks({ trail }: { trail: boolean }) {
       </button>
       <Window>
         <WindowTrigger className="terminal-link">Pages</WindowTrigger>
-        <WindowContent title="Pages" trail={trail}>
+        <WindowContent
+          title="Pages"
+          trail={trail}
+          link={{ label: "Open", href: "/button" }}
+        >
           <PagesViewer />
         </WindowContent>
       </Window>
