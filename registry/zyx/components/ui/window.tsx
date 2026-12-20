@@ -27,11 +27,21 @@ function raise(popup: HTMLElement) {
   stack.forEach((item, index) =>
     item.style.setProperty("--window-z", String(FIRST_LAYER + index))
   )
+  markFront()
 }
 
 function drop(popup: HTMLElement) {
   const at = stack.indexOf(popup)
   if (at !== -1) stack.splice(at, 1)
+  markFront()
+}
+
+// Windows behind the front one carry data-back, so a skin can dim their
+// title bars the way a desktop shows which window is in use.
+function markFront() {
+  stack.forEach((item, index) =>
+    item.toggleAttribute("data-back", index < stack.length - 1)
+  )
 }
 
 // Dragging and maximizing are for a pointer on a wide screen; on a phone the
@@ -69,6 +79,16 @@ function reach(element: HTMLElement, offset: { x: number; y: number }) {
     y: Math.max(0, box.top - offset.y),
   }
 }
+
+/**
+ * How the frame looks. "plain" is the zyx.tw window; "xp" is a blue title bar
+ * window in the style of an early 2000s desktop, drawn in CSS and inline SVG.
+ * The skin changes the frame only: what a viewer draws inside stays the same.
+ */
+type WindowSkin = "plain" | "xp"
+
+// The skin a WindowProvider sets for every window under it.
+const SkinContext = React.createContext<WindowSkin>("plain")
 
 // Placing a window beside what opened it, so it never hides its trigger.
 const GAP = 12
@@ -214,6 +234,8 @@ type WindowContentProps = Omit<WindowPrimitive.Popup.Props, "title" | "ref"> & {
    * WindowTrigger sets this by itself.
    */
   opener?: HTMLElement | null
+  /** The frame's look; defaults to the WindowProvider's skin, else "plain". */
+  skin?: WindowSkin
 }
 
 // The portal renders its children only while the window is open, so the
@@ -233,8 +255,11 @@ function WindowPopup({
   title,
   onPopup,
   opener,
+  skin: ownSkin,
   ...props
 }: WindowContentProps) {
+  const providerSkin = React.useContext(SkinContext)
+  const skin = ownSkin ?? providerSkin
   const onPopupRef = React.useRef(onPopup)
   const context = React.useContext(WindowContext)
   const ownRef = React.useRef<HTMLDivElement | null>(null)
@@ -257,6 +282,9 @@ function WindowPopup({
   const fitWidth = React.useRef("")
   // Once the reader moves or maximizes the window, it stays where they put it.
   const settled = React.useRef(false)
+  // The XP skin's minimize rolls the window up to its title bar.
+  const [shaded, setShaded] = React.useState(false)
+  const xp = skin === "xp"
 
   const place = (x: number, y: number) =>
     move(ref.current, offset.current, x, y)
@@ -322,7 +350,10 @@ function WindowPopup({
     } else {
       element.style.width = fitWidth.current
     }
-    flushSync(() => setMaximized((value) => !value))
+    flushSync(() => {
+      setMaximized((value) => !value)
+      setShaded(false)
+    })
     // Content that sizes itself on the window's resize event (a 3D canvas)
     // measures again; a ResizeObserver sees the new size by itself.
     window.dispatchEvent(new Event("resize"))
@@ -388,6 +419,8 @@ function WindowPopup({
       ref={ref}
       data-slot="window-content"
       data-maximized={maximized ? "" : undefined}
+      data-skin={skin}
+      data-shaded={shaded ? "" : undefined}
       onPointerDownCapture={(event) => raise(event.currentTarget)}
       onFocusCapture={(event) => raise(event.currentTarget)}
       className={cn(
@@ -417,22 +450,63 @@ function WindowPopup({
         >
           {title}
         </WindowPrimitive.Title>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="max-sm:hidden"
-          onClick={toggleMaximized}
-        >
-          {maximized ? <Minimize2Icon /> : <Maximize2Icon />}
-          <span className="sr-only">{maximized ? "Restore" : "Maximize"}</span>
-        </Button>
-        <WindowPrimitive.Close
-          data-slot="window-close"
-          render={<Button variant="ghost" size="icon" />}
-        >
-          <XIcon />
-          <span className="sr-only">Close</span>
-        </WindowPrimitive.Close>
+        {xp ? (
+          <>
+            <button
+              type="button"
+              data-slot="window-button"
+              data-action={shaded ? "expand" : "minimize"}
+              className="grid place-items-center"
+              aria-expanded={!shaded}
+              onClick={() => setShaded((value) => !value)}
+            >
+              <XpGlyph action="minimize" />
+              <span className="sr-only">{shaded ? "Expand" : "Minimize"}</span>
+            </button>
+            <button
+              type="button"
+              data-slot="window-button"
+              data-action={maximized ? "restore" : "maximize"}
+              className="grid place-items-center max-sm:hidden"
+              onClick={toggleMaximized}
+            >
+              <XpGlyph action={maximized ? "restore" : "maximize"} />
+              <span className="sr-only">
+                {maximized ? "Restore" : "Maximize"}
+              </span>
+            </button>
+            <WindowPrimitive.Close
+              data-slot="window-button"
+              data-action="close"
+              render={<button type="button" />}
+              className="grid place-items-center"
+            >
+              <XpGlyph action="close" />
+              <span className="sr-only">Close</span>
+            </WindowPrimitive.Close>
+          </>
+        ) : (
+          <>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="grid place-items-center max-sm:hidden"
+              onClick={toggleMaximized}
+            >
+              {maximized ? <Minimize2Icon /> : <Maximize2Icon />}
+              <span className="sr-only">
+                {maximized ? "Restore" : "Maximize"}
+              </span>
+            </Button>
+            <WindowPrimitive.Close
+              data-slot="window-close"
+              render={<Button variant="ghost" size="icon" />}
+            >
+              <XIcon />
+              <span className="sr-only">Close</span>
+            </WindowPrimitive.Close>
+          </>
+        )}
       </div>
       {/* The box inside scrolls, so the frame stays on the window's edge. */}
       <div
@@ -441,8 +515,45 @@ function WindowPopup({
       >
         {children}
       </div>
-      <FrameEdges />
+      {xp ? null : <FrameEdges />}
     </WindowPrimitive.Popup>
+  )
+}
+
+// White glyphs for the XP skin's title bar buttons, our own drawing on a
+// 21px grid.
+function XpGlyph({
+  action,
+}: {
+  action: "minimize" | "maximize" | "restore" | "close"
+}) {
+  return (
+    <svg
+      viewBox="0 0 21 21"
+      aria-hidden="true"
+      fill="currentColor"
+      stroke="currentColor"
+    >
+      {action === "minimize" && <rect x="5" y="13" width="7" height="3" />}
+      {action === "maximize" && (
+        <path fillRule="evenodd" d="M5 5h11v11H5zM6 8v7h9V8z" stroke="none" />
+      )}
+      {action === "restore" && (
+        <path
+          fillRule="evenodd"
+          stroke="none"
+          d="M8 4h9v8h-3v-1h2V7H9v1H8zM4 8h9v9H4zM5 11v5h7v-5z"
+        />
+      )}
+      {action === "close" && (
+        <path
+          d="M6.5 6.5l8 8M14.5 6.5l-8 8"
+          fill="none"
+          strokeWidth="2.25"
+          strokeLinecap="square"
+        />
+      )}
+    </svg>
   )
 }
 
@@ -457,6 +568,8 @@ function WindowPopup({
 interface WindowDescriptor {
   kind: string
   title: string
+  /** Overrides the provider's skin for this window. */
+  skin?: WindowSkin
   props?: Record<string, unknown>
 }
 
@@ -496,9 +609,12 @@ const WindowsContext = React.createContext<WindowsValue | null>(null)
 
 function WindowProvider({
   viewers,
+  skin = "plain",
   children,
 }: {
   viewers: WindowViewers
+  /** The frame every window under the provider gets, unless it names its own. */
+  skin?: WindowSkin
   children: React.ReactNode
 }) {
   const [windows, setWindows] = React.useState<OpenWindow[]>([])
@@ -538,7 +654,7 @@ function WindowProvider({
 
   return (
     <WindowsContext.Provider value={value}>
-      {children}
+      <SkinContext.Provider value={skin}>{children}</SkinContext.Provider>
       {windows.map((item) => {
         const Viewer = viewers[item.descriptor.kind]
         return (
@@ -557,6 +673,7 @@ function WindowProvider({
           >
             <WindowContent
               title={item.descriptor.title}
+              skin={item.descriptor.skin ?? skin}
               data-window-kind={item.descriptor.kind}
               onPopup={(element) => {
                 if (element) popups.current.set(item.id, element)
@@ -666,5 +783,6 @@ export {
   WindowTrigger,
   useWindows,
   type WindowDescriptor,
+  type WindowSkin,
   type WindowViewers,
 }
