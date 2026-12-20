@@ -27,6 +27,9 @@ const exempt = {
   // literal colors, not Tailwind classes or CSS variables.
   "registry/zyx/components/og-image.tsx": "all",
   "app/opengraph-image.tsx": "all",
+  // theme-color is a <meta> value the browser reads before any stylesheet,
+  // so it can name no CSS variable: the page's background, written out.
+  "registry/zyx/task/layout.tsx": ["color literal"],
   // The page canvas draws each block as a framed card on a dot grid: the one
   // page surface where a frame is allowed (DESIGN.md, Layers). No shadow.
   // Blocks sit where the layout puts them, and the grid follows pan and zoom,

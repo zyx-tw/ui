@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Noto_Sans_TC } from "next/font/google";
 
 import "./globals.css";
@@ -11,9 +11,15 @@ const notoSansTc = Noto_Sans_TC({
   variable: "--font-noto-sans-tc",
 });
 
+// The home's title is the site's name alone; every other page is
+// `<Page> | <Site>`. Safari tints its bars from theme-color: the page color.
 export const metadata: Metadata = {
-  title: "Task",
+  title: { default: "Task", template: "%s | Task" },
   icons: "https://www.zyx.tw/favicon.ico",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#fdfdfc",
 };
 
 export default function RootLayout({

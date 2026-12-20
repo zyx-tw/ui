@@ -1,7 +1,7 @@
 /**
  * The one column every page's content sits in: 576, 768 and 1024px wide at
- * the base, lg and 2xl breakpoints, with the gutter the corners have (12px,
- * `--gutter`). The nav and the other
+ * the base, lg and 2xl breakpoints, with the gutter the corners have (20px
+ * on a phone, 32px from lg up, `--gutter`). The nav and the other
  * links sit in the viewport's corners instead (corners.tsx). Width changes
  * between breakpoints ease over 300ms (`transition-column`).
  */
@@ -10,9 +10,12 @@ export const column =
 
 /**
  * A page's space for the fixed corners: the title starts 120px down, and the
- * last line ends 100px up, 60px clear of the bottom corners.
+ * last line ends 100px up, 60px clear of the bottom corners. Running text
+ * takes the layout's line height (`--text-leading`), grown with the gutter.
+ * Space a page's parts with the rhythm tokens: `gap-y-(--row)` between rows,
+ * `mt-(--lead)` under a heading, `mt-(--block)` between blocks.
  */
-export const page = "pt-44 pb-36"
+export const page = "pt-44 pb-36 leading-(--text-leading)"
 
 /**
  * Enter fade (tw-animate-css): opacity 0 to 1 over 300ms ease-out, filled

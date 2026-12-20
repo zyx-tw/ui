@@ -165,7 +165,7 @@
       "name": "layout",
       "type": "registry:lib",
       "title": "Layout",
-      "description": "The page layout every zyx.tw page shares: the gutter, the one centered column, the room for the corners and the row-by-row enter fade.",
+      "description": "The page layout every zyx.tw page shares: the gutter on all four sides (20px, 32px from lg up), the text rhythm grown with it, the one centered column, the room for the corners and the row-by-row enter fade.",
       "author": "zyx1121 (https://github.com/zyx1121)",
       "categories": ["layout", "motion"],
       "docs": "Use when: Laying out a page: column, page and enterRow(n) from lib/layout.\nNot for: Spacing inside a component; use the spacing scale.\nGuide: https://ui.zyx.tw/index.md",
@@ -177,7 +177,20 @@
       "css": {
         ":root": {
           "--bezel": "0px",
-          "--gutter": "0.75rem"
+          "--gutter": "1.25rem",
+          "--row": "1rem",
+          "--lead": "1.5rem",
+          "--block": "6rem",
+          "--text-leading": "1.75rem"
+        },
+        "@media (width >= 64rem)": {
+          ":root": {
+            "--gutter": "2rem",
+            "--row": "1.25rem",
+            "--lead": "2rem",
+            "--block": "8rem",
+            "--text-leading": "1.875rem"
+          }
         },
         "@utility enter-row-*": {
           "--tw-animation-delay": "calc(--value(integer) * 25ms)"
@@ -198,6 +211,12 @@
         },
         "@utility corner-right": {
           "right": "calc(var(--bezel) + var(--gutter))"
+        },
+        "@utility h-corner-band": {
+          "height": "calc(var(--bezel) + 2 * var(--gutter) + 1.5rem)"
+        },
+        "@utility scroll-pt-corner-band": {
+          "scroll-padding-top": "calc(var(--bezel) + 2 * var(--gutter) + 1.5rem)"
         }
       },
       "files": [
