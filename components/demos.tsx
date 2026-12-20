@@ -701,8 +701,7 @@ function WindowDemo() {
           </WindowTrigger>
           <WindowContent title="Notes">
             <p className="max-w-measure">
-              Drag a window by its title bar. The one you touch comes to the
-              front.
+              Solder, flux and a spare fan for the bench.
             </p>
           </WindowContent>
         </Window>
