@@ -2348,7 +2348,54 @@
           "height": "100%"
         },
         "[data-skin=\"xp\"] [data-slot=\"window-body\"]": {
-          "padding": "10px 8px 8px"
+          "padding": "0"
+        },
+        "[data-skin=\"xp\"] [data-slot=\"window-body\"] *": {
+          "border-radius": "0"
+        },
+        "[data-skin=\"xp\"] [data-slot=\"window-body\"] > *": {
+          "gap": "0"
+        },
+        "[data-skin=\"xp\"] [data-slot=\"window-footer\"]": {
+          "gap": "6px",
+          "padding": "6px 8px",
+          "border-top": "1px solid #fff",
+          "box-shadow": "inset 0 1px #aca899",
+          "background": "#ece9d8"
+        },
+        "[data-skin=\"xp\"] [data-slot=\"window-action\"]": {
+          "display": "inline-flex",
+          "align-items": "center",
+          "justify-content": "center",
+          "min-width": "75px",
+          "height": "23px",
+          "padding": "0 12px",
+          "border": "1px solid #003c74",
+          "border-radius": "3px",
+          "background": "linear-gradient(#fff, #ecebe6 86%, #d6d0c5)",
+          "color": "#000",
+          "font-family": "Tahoma, Verdana, \"Segoe UI\", sans-serif",
+          "font-size": "11px",
+          "letter-spacing": "0",
+          "text-transform": "none",
+          "text-decoration": "none",
+          "cursor": "default"
+        },
+        "[data-skin=\"xp\"] [data-slot=\"window-action\"]::after": {
+          "content": "none"
+        },
+        "[data-skin=\"xp\"] [data-slot=\"window-action\"]:hover": {
+          "box-shadow": "inset -1px 1px #fff0cf, inset 1px 2px #fdd889, inset -2px 2px #fbc761, inset 2px -2px #e5a01a"
+        },
+        "[data-skin=\"xp\"] [data-slot=\"window-action\"]:focus-visible": {
+          "outline": "1px dotted #000",
+          "outline-offset": "-4px"
+        },
+        "[data-skin=\"xp\"] [data-slot=\"window-action\"][aria-current=\"page\"]": {
+          "background": "linear-gradient(#cdcac3, #e3e3db 8%, #e5e5de 94%, #f2f2f1)"
+        },
+        "[data-skin=\"xp\"] [data-slot=\"window-action\"]:active": {
+          "background": "linear-gradient(#cdcac3, #e3e3db 8%, #e5e5de 94%, #f2f2f1)"
         },
         "[data-skin=\"xp\"][data-shaded] [data-slot=\"window-body\"]": {
           "display": "none"
