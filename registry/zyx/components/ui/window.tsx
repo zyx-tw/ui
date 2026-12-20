@@ -952,11 +952,12 @@ function ImageViewer({
 }
 
 // A PDF opens fit to the window's width and refits as the window resizes:
-// Chrome and Safari read view=FitH, Firefox reads zoom=page-width.
+// Chrome reads view=FitH and navpanes=0 (no page thumbnails eating the
+// width), Firefox reads zoom=page-width.
 function fitPdf(src: string) {
   const [address, hash] = src.split("#")
   if (hash || !/\.pdf$/i.test(address!.split("?")[0]!)) return src
-  return `${address}#view=FitH&zoom=page-width`
+  return `${address}#view=FitH&navpanes=0&zoom=page-width`
 }
 
 /** A web page or a PDF, at 16:9. A PDF fits the window's width. */
