@@ -75,6 +75,9 @@ function move(
 // one layer over the page and under every window, hidden from assistive
 // technology, and clear when the drag ends, or with "stay" at the next press.
 const TRAIL_MOST = 200
+// Copies sit in groups, each group one compositor layer: a new copy repaints
+// only the copies of its own group, and the compositor blends a few layers.
+const TRAIL_GROUP = 10
 const TRAIL_LAYER = FIRST_LAYER - 1
 
 type WindowTrail = boolean | "stay"
@@ -83,6 +86,7 @@ interface Trail {
   layer: HTMLDivElement
   template: HTMLElement
   frame: number
+  count: number
   x: number
   y: number
 }
@@ -123,10 +127,7 @@ function startTrail(popup: HTMLElement): Trail {
   template.style.height = `${popup.offsetHeight}px`
   template.style.animation = "none"
   template.style.contain = "layout paint style"
-  // Each copy is its own compositor layer, so a new one paints alone
-  // instead of repainting the copies under it.
-  template.style.willChange = "transform"
-  return { layer, template, frame: 0, x: 0, y: 0 }
+  return { layer, template, frame: 0, count: 0, x: 0, y: 0 }
 }
 
 function stampTrail(trail: Trail, x: number, y: number) {
@@ -139,9 +140,19 @@ function stampTrail(trail: Trail, x: number, y: number) {
     const copy = trail.template.cloneNode(true) as HTMLElement
     copy.style.setProperty("--window-x", `${trail.x}px`)
     copy.style.setProperty("--window-y", `${trail.y}px`)
-    trail.layer.append(copy)
-    if (trail.layer.childElementCount > TRAIL_MOST)
-      trail.layer.firstElementChild?.remove()
+    let group = trail.layer.lastElementChild as HTMLElement | null
+    if (!group || group.childElementCount >= TRAIL_GROUP) {
+      group = document.createElement("div")
+      group.style.cssText = "position:fixed;inset:0;will-change:transform"
+      trail.layer.append(group)
+    }
+    group.append(copy)
+    if (++trail.count > TRAIL_MOST) {
+      const oldest = trail.layer.firstElementChild
+      oldest?.firstElementChild?.remove()
+      if (oldest && !oldest.childElementCount) oldest.remove()
+      trail.count--
+    }
   })
 }
 
