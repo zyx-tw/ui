@@ -181,6 +181,7 @@ import {
   WindowProvider,
   WindowTrigger,
   useWindows,
+  type WindowSkin,
 } from "@/registry/zyx/components/ui/window";
 import { Skeleton } from "@/registry/zyx/components/ui/skeleton";
 import { Slider } from "@/registry/zyx/components/ui/slider";
@@ -729,21 +730,38 @@ const WINDOW_SHOT = {
 };
 
 function WindowDemo() {
-  const [xp, setXp] = useState(false);
+  const [skin, setSkin] = useState<WindowSkin>("plain");
+  const [trail, setTrail] = useState(false);
   return (
-    <WindowProvider viewers={WINDOW_VIEWERS} skin={xp ? "xp" : "plain"}>
+    <WindowProvider viewers={WINDOW_VIEWERS} skin={skin}>
       <div className="flex flex-col items-center gap-6">
-        <Label>
-          <Switch checked={xp} onCheckedChange={setXp} />
-          XP skin
-        </Label>
-        <WindowLinks />
+        <div className="flex flex-wrap items-center justify-center gap-6">
+          <Tabs
+            value={skin}
+            onValueChange={(value) => setSkin(value as WindowSkin)}
+          >
+            <TabsList aria-label="Skin">
+              <TabsTrigger value="plain">Plain</TabsTrigger>
+              <TabsTrigger value="xp">XP</TabsTrigger>
+              <TabsTrigger value="aqua">Aqua</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Label>
+            <Switch
+              checked={trail}
+              onCheckedChange={setTrail}
+              disabled={skin !== "xp"}
+            />
+            Trail
+          </Label>
+        </div>
+        <WindowLinks trail={skin === "xp" && trail} />
       </div>
     </WindowProvider>
   );
 }
 
-function WindowLinks() {
+function WindowLinks({ trail }: { trail: boolean }) {
   const windows = useWindows();
   return (
     <div className="flex gap-6">
@@ -751,13 +769,15 @@ function WindowLinks() {
         type="button"
         aria-haspopup="dialog"
         className="terminal-link"
-        onClick={(event) => windows.open(WINDOW_SHOT, event.currentTarget)}
+        onClick={(event) =>
+          windows.open({ ...WINDOW_SHOT, trail }, event.currentTarget)
+        }
       >
         {WINDOW_SHOT.title}
       </button>
       <Window>
         <WindowTrigger className="terminal-link">Pages</WindowTrigger>
-        <WindowContent title="Pages">
+        <WindowContent title="Pages" trail={trail}>
           <PagesViewer />
         </WindowContent>
       </Window>
