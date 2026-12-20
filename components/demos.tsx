@@ -216,10 +216,6 @@ import { Toolbar } from "@/registry/zyx/components/ui/toolbar";
 import { Progress } from "@/registry/zyx/components/ui/progress";
 import { Spinner } from "@/registry/zyx/components/ui/spinner";
 import {
-  AgentSession,
-  type SessionTurn,
-} from "@/registry/zyx/components/agent-session";
-import {
   ClaudeCode,
   type ClaudeCodeStep,
 } from "@/registry/zyx/components/claude-code";
@@ -509,45 +505,6 @@ const CLAUDE_CODE: ClaudeCodeStep[] = [
     result: ["Setting up nginx (1.26.3-3) ...", "nginx is active (running)"],
   },
   { type: "assistant", text: "nginx is serving on port 80." },
-];
-
-const SESSION: SessionTurn[] = [
-  {
-    prompt: "Start a small machine called sandbox",
-    tool: {
-      name: "carrel machine_create",
-      input: 'name: "sandbox", size: "small"',
-      output: "running: 2 vCPU, 4 GB, 20 GB",
-    },
-    reply: "sandbox is up, and your SSH key is on it.",
-  },
-  {
-    prompt: "Install nginx on it",
-    tool: {
-      name: "Bash",
-      input: 'ssh sandbox "sudo apt install -y nginx"',
-      output: "nginx 1.26 is active (running)",
-    },
-    reply: "nginx is serving on port 80.",
-  },
-  {
-    prompt: "Give it a public name",
-    tool: {
-      name: "carrel domain_create",
-      input: 'machine: "sandbox", sub: "demo", target_port: 80',
-      output: "https://demo.lab.example is ready",
-    },
-    reply: "It is live at https://demo.lab.example.",
-  },
-  {
-    prompt: "Take a snapshot before I change anything",
-    tool: {
-      name: "carrel snapshot_create",
-      input: 'machine: "sandbox", name: "before"',
-      output: "before saved",
-    },
-    reply: "Saved. Ask me to roll back to it any time.",
-  },
 ];
 
 // The page canvas demo shows its list form; its links leave for dev.zyx.tw.
@@ -860,9 +817,6 @@ const DEMOS: Record<string, React.ReactNode> = {
         className="h-96 w-full"
       />
     </div>
-  ),
-  "agent-session": (
-    <AgentSession turns={SESSION} label="claude" className="w-full" />
   ),
   button: (
     <div className="flex flex-wrap justify-center gap-3">
