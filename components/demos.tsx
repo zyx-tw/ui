@@ -814,7 +814,7 @@ function ScreensaverDemo() {
           Start
         </Button>
         <Button variant="outline" onClick={() => setHere(true)}>
-          Start in place
+          In place
         </Button>
       </div>
       <Screensaver idle={120} active={on} onActiveChange={setOn}>
