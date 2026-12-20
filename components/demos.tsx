@@ -690,7 +690,7 @@ const WINDOW_SHOT = {
   title: "Glyph Chart",
   props: {
     src: "/images/window-glyph-chart.jpg",
-    alt: "The Glyph Chart page: a braille load chart, spending columns and disk meters",
+    alt: "Glyph charts: a braille load chart, spending columns and disk meters",
   },
 };
 
