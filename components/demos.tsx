@@ -705,8 +705,7 @@ function WindowDemo() {
 function WindowLinks() {
   const windows = useWindows();
   return (
-    <p className="text-center">
-      Open{" "}
+    <div className="flex gap-6">
       <button
         type="button"
         aria-haspopup="dialog"
@@ -714,16 +713,14 @@ function WindowLinks() {
         onClick={(event) => windows.open(WINDOW_SHOT, event.currentTarget)}
       >
         {WINDOW_SHOT.title}
-      </button>{" "}
-      as a picture and{" "}
+      </button>
       <Window>
         <WindowTrigger className="terminal-link">Button</WindowTrigger>
         <WindowContent title="Button">
           <WebViewer src="/button" title="The Button page" />
         </WindowContent>
-      </Window>{" "}
-      as a page.
-    </p>
+      </Window>
+    </div>
   );
 }
 
