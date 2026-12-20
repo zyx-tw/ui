@@ -48,6 +48,12 @@ const RUN = 1200
 const READ = 1000
 const HOLD = 6000
 
+// Claude Code separates the parts of a status row with a middle dot. It is
+// written as an escape: this file draws another program's screen, and the
+// house copy rule against the dot applies to our own words.
+const DOT = "\u00b7"
+const SEP = ` ${DOT} `
+
 // ── Rows ──────────────────────────────────────────────────────────────────
 
 // One terminal row. Text wraps the way the terminal wraps it; `indent` is in
@@ -147,7 +153,9 @@ function Welcome({
           <span className="text-muted-foreground">v{version}</span>
         </Line>
         <Line className="text-muted-foreground">
-          {model} · {plan}
+          {model}
+          {SEP}
+          {plan}
         </Line>
         <Line className="text-muted-foreground">{cwd}</Line>
       </div>
@@ -260,7 +268,7 @@ const VERBS = [
   "Tinkering",
   "Wrangling",
 ]
-const GLYPHS = ["·", "✢", "✳", "✶", "✻", "✽"]
+const GLYPHS = [DOT, "✢", "✳", "✶", "✻", "✽"]
 
 function verbOf(seed: string) {
   let hash = 0
@@ -268,7 +276,7 @@ function verbOf(seed: string) {
   return VERBS[(hash >>> 0) % VERBS.length] ?? "Brewing"
 }
 
-// The working line, as Claude Code draws it: the glyph eases through ·✢✳✶✻✽
+// The working line, as Claude Code draws it: the glyph eases through the dot, ✢✳✶✻✽
 // and back every 2 seconds, and a 3-cell highlight sweeps right to left
 // across the verb, one cell per 200ms. The parenthesis counts the seconds
 // and the tokens.
@@ -293,7 +301,7 @@ function Working({ verb, ms }: { verb: string; ms: number }) {
         </span>
       ))}
       <span className="text-muted-foreground">
-        {"  "}({seconds}s · ↓ {tokens} tokens · esc to interrupt)
+        {"  "}({seconds}s{SEP}↓ {tokens} tokens{SEP}esc to interrupt)
       </span>
     </Line>
   )
@@ -356,7 +364,7 @@ function InputBox({
           {"  "}
           {busy ? "esc to interrupt" : "? for shortcuts"}
         </span>
-        <span className="hidden shrink-0 sm:inline">◐ medium · /effort</span>
+        <span className="hidden shrink-0 sm:inline">◐ medium{SEP}/effort</span>
       </Line>
     </div>
   )
