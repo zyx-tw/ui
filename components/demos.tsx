@@ -851,7 +851,10 @@ function ScreensaverDemo() {
 
 const DEMOS: Record<string, React.ReactNode> = {
   "claude-code": (
-    <ClaudeCode steps={CLAUDE_CODE} label="claude" className="w-full" />
+    <div className="flex w-full flex-col gap-8">
+      <ClaudeCode steps={CLAUDE_CODE} label="claude" className="w-full" />
+      <ClaudeCode steps={CLAUDE_CODE} skin="terminal" className="w-full" />
+    </div>
   ),
   "agent-session": (
     <AgentSession turns={SESSION} label="claude" className="w-full" />

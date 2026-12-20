@@ -220,6 +220,35 @@
   column-gap: calc(--value(integer) * 1ch);
 }
 
+/*
+ * claude-code's terminal skin (skin="terminal"): the session in a dark
+ * terminal window with a title bar, as Claude Code looks in a terminal with
+ * a dark profile. Like the window's XP skin it stays off the page theme on
+ * purpose: it resets the tokens under it, so the rows inside keep using
+ * them. The mark is Claude Code's own orange.
+ */
+[data-slot="claude-code"][data-skin="terminal"] {
+  --background: oklch(0.18 0.004 60);
+  --foreground: oklch(0.94 0.004 80);
+  --muted: oklch(0.26 0.005 60);
+  --muted-foreground: oklch(0.7 0.008 70);
+  --border: oklch(0.94 0.004 80 / 14%);
+  --input: oklch(0.94 0.004 80 / 20%);
+  --mark: oklch(0.68 0.13 38);
+  --destructive: oklch(0.7 0.17 25);
+  --data-low: oklch(0.78 0.14 150);
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px oklch(0.24 0.012 60 / 12%), 0 16px 40px oklch(0.24 0.012 60 / 18%);
+}
+[data-skin="terminal"] [data-slot="claude-code-bar"] {
+  background: oklch(0.23 0.004 60);
+  border-bottom: 1px solid var(--border);
+}
+[data-skin="terminal"] [data-slot="claude-code-light"] {
+  background: oklch(0.4 0.005 60);
+}
+
 /* Keyframes of scramble-text and mask-reveal; each item also ships its own in registry.json. */
 @keyframes scramble-text-hold {
   0%,
