@@ -11,6 +11,7 @@ import {
   PlusIcon,
   SearchIcon,
   SendIcon,
+  UserIcon,
 } from "lucide-react";
 
 import {
@@ -183,6 +184,8 @@ import {
 } from "@/registry/zyx/components/ui/window";
 import { Skeleton } from "@/registry/zyx/components/ui/skeleton";
 import { Slider } from "@/registry/zyx/components/ui/slider";
+import { notify } from "@/registry/zyx/components/ui/sonner";
+import { Screensaver } from "@/registry/zyx/components/ui/screensaver";
 import { Switch } from "@/registry/zyx/components/ui/switch";
 import {
   Table,
@@ -790,6 +793,20 @@ function PagesViewer() {
   );
 }
 
+function ScreensaverDemo() {
+  const [on, setOn] = useState(false);
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOn(true)}>
+        Start
+      </Button>
+      <Screensaver idle={120} active={on} onActiveChange={setOn}>
+        <span className="font-heading text-display font-medium">zyx</span>
+      </Screensaver>
+    </>
+  );
+}
+
 const DEMOS: Record<string, React.ReactNode> = {
   "claude-code": (
     <ClaudeCode steps={CLAUDE_CODE} label="claude" className="w-full" />
@@ -1068,15 +1085,45 @@ const DEMOS: Record<string, React.ReactNode> = {
     </div>
   ),
   progress: <ProgressDemo />,
+  screensaver: <ScreensaverDemo />,
   sonner: (
-    <Button
-      variant="outline"
-      onClick={() =>
-        toast("Project saved", { description: "Every change is on the page." })
-      }
-    >
-      Show a toast
-    </Button>
+    <div className="flex flex-wrap justify-center gap-3">
+      <Button
+        variant="outline"
+        onClick={() =>
+          toast("Project saved", {
+            description: "Every change is on the page.",
+          })
+        }
+      >
+        Show a toast
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() =>
+          notify({
+            title: "New visitor",
+            body: "Someone else is on this page.",
+            icon: <UserIcon className="size-4" />,
+          })
+        }
+      >
+        Notify
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() =>
+          notify({
+            title: "New visitor",
+            body: "Someone else is on this page.",
+            icon: <UserIcon className="size-4" />,
+            skin: "xp",
+          })
+        }
+      >
+        Notify XP
+      </Button>
+    </div>
   ),
   chart: (
     <ChartContainer
