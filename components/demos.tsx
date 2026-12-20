@@ -1155,19 +1155,6 @@ const DEMOS: Record<string, React.ReactNode> = {
       >
         Notify
       </Button>
-      <Button
-        variant="outline"
-        onClick={() =>
-          notify({
-            title: "New visitor",
-            body: "Someone else is on this page.",
-            icon: <UserIcon className="size-4" />,
-            skin: "xp",
-          })
-        }
-      >
-        Notify XP
-      </Button>
     </div>
   ),
   chart: (
