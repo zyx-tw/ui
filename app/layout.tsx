@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import { cn } from "@/registry/zyx/lib/utils";
 
@@ -41,6 +41,9 @@ export const metadata: Metadata = {
 // build fails if a route under a fully static export tree calls it. There's
 // also no per-request Next.js server at runtime for a static export
 // deployment, so there would be nothing to attribute per-visitor anyway.
+// Safari tints its bars from theme-color: the page's background.
+export const viewport: Viewport = { themeColor: "#fdfdfc" };
+
 export default function RootLayout({
   children,
 }: Readonly<{
