@@ -853,7 +853,12 @@ const DEMOS: Record<string, React.ReactNode> = {
   "claude-code": (
     <div className="flex w-full flex-col gap-8">
       <ClaudeCode steps={CLAUDE_CODE} label="claude" className="w-full" />
-      <ClaudeCode steps={CLAUDE_CODE} skin="terminal" className="w-full" />
+      <ClaudeCode
+        steps={CLAUDE_CODE}
+        skin="terminal"
+        scroll
+        className="h-96 w-full"
+      />
     </div>
   ),
   "agent-session": (

@@ -247,6 +247,11 @@
   background: oklch(0.23 0.004 60);
   border-bottom: 1px solid var(--border);
 }
+/* claude-code's scrolling session: a thin scrollbar in the line color. */
+[data-slot="claude-code-scroll"] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--input) transparent;
+}
 [data-skin="terminal"] [data-slot="claude-code-light"] {
   background: oklch(0.4 0.005 60);
 }
