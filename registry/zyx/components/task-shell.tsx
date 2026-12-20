@@ -1,6 +1,11 @@
 "use client"
 
-import { BottomCorners, LegalLinks, TopCorners } from "./corners"
+import {
+  BottomCorners,
+  LegalLinks,
+  TopCorners,
+  useColumnUnderCorners,
+} from "./corners"
 
 import { column, enterRow, page } from "../lib/layout"
 import { cn } from "../lib/utils"
@@ -24,11 +29,13 @@ export function TaskShell({
   wide?: boolean
   children: React.ReactNode
 }) {
-  // The page grows with its content: the top corners stay fixed over a
-  // solid band and the bottom ones close the page.
+  // The page grows with its content. On a wide screen the column clears the
+  // corners, so all four stay fixed and clear; where it runs under them, the
+  // top corners sit on a solid band and the bottom ones close the page.
+  const under = useColumnUnderCorners()
   return (
     <div className="flex min-h-dvh flex-col">
-      <TopCorners scrolls nav={actions} />
+      <TopCorners scrolls={under} nav={actions} />
       <main
         id="task"
         className={cn(
@@ -52,7 +59,7 @@ export function TaskShell({
         )}
         <div className={cn("mt-20", enterRow(3))}>{children}</div>
       </main>
-      <BottomCorners scrolls links={<LegalLinks />} />
+      <BottomCorners scrolls={under} links={<LegalLinks />} />
     </div>
   )
 }

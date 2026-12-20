@@ -7,6 +7,7 @@ import {
   cornerLink,
   CornerTip,
   TopCorners,
+  useColumnUnderCorners,
 } from "@/registry/zyx/components/corners";
 import { enterRow } from "@/registry/zyx/lib/layout";
 
@@ -20,11 +21,15 @@ export function SiteHeader({
   titles: Record<string, string>;
 }) {
   // "/input", "/input/" or "/input.html" all name the input page.
-  const name = usePathname().replace(/^\/|\/$|\.html$/g, "");
+  const pathname = usePathname();
+  const name = pathname.replace(/^\/|\/$|\.html$/g, "");
   const title = titles[name];
+  // A solid band only where the column runs under the corners (a phone);
+  // on a wide screen the page scrolls under clear corners.
+  const under = useColumnUnderCorners(true, pathname);
   return (
     <TopCorners
-      scrolls
+      scrolls={under}
       trail={[{ label: "UI", href: "/" }, ...(title ? [{ label: title }] : [])]}
       className={enterRow(0)}
       nav={
