@@ -53,6 +53,9 @@ const HOLD = 6000
 // house copy rule against the dot applies to our own words.
 const DOT = "\u00b7"
 const SEP = ` ${DOT} `
+// A terminal names its window "<directory> \u2014 <program>", with a dash for
+// the same reason.
+const TITLE_SEP = " \u2014 "
 
 // ── Rows ──────────────────────────────────────────────────────────────────
 
@@ -520,6 +523,8 @@ export function ClaudeCode({
   cwd = "~/demo",
   placeholder = 'Try "fix typecheck errors"',
   loop = true,
+  skin = "page",
+  title,
   className,
 }: {
   steps: ClaudeCodeStep[]
@@ -532,6 +537,11 @@ export function ClaudeCode({
   placeholder?: string
   /** Start over after the last line; otherwise stop on the finished session. */
   loop?: boolean
+  /** `page` draws the session on the page's colors inside a 1px frame;
+   * `terminal` draws it as a dark terminal window with a title bar. */
+  skin?: "page" | "terminal"
+  /** The terminal's title bar; "<cwd> \u2014 claude" by default. */
+  title?: string
   className?: string
 }) {
   const beats = React.useMemo(() => beatsOf(steps), [steps])
@@ -614,16 +624,8 @@ export function ClaudeCode({
     )
   }
 
-  return (
-    <div
-      ref={root}
-      data-slot="claude-code"
-      className={cn(
-        "relative grid grid-rows-1 rounded-control px-4 pt-6 pb-4 text-left font-mono text-caption",
-        className
-      )}
-    >
-      <FrameEdges label={label} />
+  const layers = (
+    <>
       {/* The finished session: what a screen reader reads, and the height
           the window keeps while the live layer plays over it. */}
       <div
@@ -644,6 +646,57 @@ export function ClaudeCode({
           {live}
         </div>
       )}
+    </>
+  )
+
+  if (skin === "terminal")
+    return (
+      <div
+        ref={root}
+        data-slot="claude-code"
+        data-skin="terminal"
+        className={cn(
+          "flex flex-col overflow-hidden rounded-window text-left font-mono text-caption",
+          className
+        )}
+      >
+        <div
+          data-slot="claude-code-bar"
+          className="relative flex h-10 shrink-0 items-center justify-center px-20"
+        >
+          <span aria-hidden="true" className="absolute left-4 flex gap-2">
+            <span
+              data-slot="claude-code-light"
+              className="size-3 rounded-full"
+            />
+            <span
+              data-slot="claude-code-light"
+              className="size-3 rounded-full"
+            />
+            <span
+              data-slot="claude-code-light"
+              className="size-3 rounded-full"
+            />
+          </span>
+          <span className="truncate text-muted-foreground">
+            {title ?? `${cwd}${TITLE_SEP}claude`}
+          </span>
+        </div>
+        <div className="grid min-h-0 flex-1 grid-rows-1 p-4">{layers}</div>
+      </div>
+    )
+
+  return (
+    <div
+      ref={root}
+      data-slot="claude-code"
+      className={cn(
+        "relative grid grid-rows-1 rounded-control px-4 pt-6 pb-4 text-left font-mono text-caption",
+        className
+      )}
+    >
+      <FrameEdges label={label} />
+      {layers}
     </div>
   )
 }

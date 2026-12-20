@@ -1011,7 +1011,7 @@
       "name": "claude-code",
       "type": "registry:block",
       "title": "Claude Code",
-      "description": "A Claude Code session in a terminal window, scripted as steps: the welcome block, typed prompts, tool calls with their results and the answers, played while on screen.",
+      "description": "A Claude Code session, scripted as steps: the welcome block, typed prompts, tool calls with their results and the answers, played while on screen. On the page's colors, or as a dark terminal window.",
       "author": "zyx1121 (https://github.com/zyx1121)",
       "categories": ["figure", "terminal"],
       "docs": "Use when: Showing what working with Claude Code looks like, such as a product's home page or an install guide.\nNot for: A real terminal or a live log; use shell for a single command.\nGuide: https://ui.zyx.tw/claude-code.md",
@@ -1034,6 +1034,27 @@
         },
         "@utility gap-cells-*": {
           "column-gap": "calc(--value(integer) * 1ch)"
+        },
+        "[data-slot=\"claude-code\"][data-skin=\"terminal\"]": {
+          "--background": "oklch(0.18 0.004 60)",
+          "--foreground": "oklch(0.94 0.004 80)",
+          "--muted": "oklch(0.26 0.005 60)",
+          "--muted-foreground": "oklch(0.7 0.008 70)",
+          "--border": "oklch(0.94 0.004 80 / 14%)",
+          "--input": "oklch(0.94 0.004 80 / 20%)",
+          "--mark": "oklch(0.68 0.13 38)",
+          "--destructive": "oklch(0.7 0.17 25)",
+          "--data-low": "oklch(0.78 0.14 150)",
+          "background": "var(--background)",
+          "color": "var(--foreground)",
+          "box-shadow": "0 1px 2px oklch(0.24 0.012 60 / 12%), 0 16px 40px oklch(0.24 0.012 60 / 18%)"
+        },
+        "[data-skin=\"terminal\"] [data-slot=\"claude-code-bar\"]": {
+          "background": "oklch(0.23 0.004 60)",
+          "border-bottom": "1px solid var(--border)"
+        },
+        "[data-skin=\"terminal\"] [data-slot=\"claude-code-light\"]": {
+          "background": "oklch(0.4 0.005 60)"
         }
       },
       "files": [
