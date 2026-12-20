@@ -70,8 +70,76 @@ function reach(element: HTMLElement, offset: { x: number; y: number }) {
   }
 }
 
-const WindowContext =
-  React.createContext<React.RefObject<HTMLDivElement | null> | null>(null)
+// Placing a window beside what opened it, so it never hides its trigger.
+const GAP = 12
+// A window narrows to fit beside its trigger, down to this width.
+const NARROWEST = 320
+
+function overlaps(a: DOMRect, left: number, top: number, w: number, h: number) {
+  return (
+    left < a.right && left + w > a.left && top < a.bottom && top + h > a.top
+  )
+}
+
+// Where the window goes so the anchor stays in view, as offsets from the
+// center: below it or above it, then, for a window too tall for that room,
+// narrower (an image keeps its ratio, so it gets shorter) on the side with
+// more room, and last to its right or its left. Returns null when it cannot.
+function besideAnchor(element: HTMLElement, anchor: HTMLElement) {
+  const viewport = document.documentElement
+  const vw = viewport.clientWidth
+  const vh = viewport.clientHeight
+  const a = anchor.getBoundingClientRect()
+  const size = () => {
+    const w = element.offsetWidth
+    const h = element.offsetHeight
+    return { w, h, left: (vw - w) / 2, top: (vh - h) / 2 }
+  }
+  // Above or below, it lines up with the anchor's center as far as the
+  // viewport lets it, so windows opened from different links fan out.
+  const vertical = () => {
+    const { w, h, left, top } = size()
+    if (!overlaps(a, left, top, w, h)) return { x: 0, y: 0 }
+    const most = Math.max(0, left - GAP)
+    const x = Math.min(most, Math.max(-most, a.left + a.width / 2 - vw / 2))
+    if (a.bottom + GAP + h <= vh - GAP) return { x, y: a.bottom + GAP - top }
+    if (a.top - GAP - h >= GAP) return { x, y: a.top - GAP - h - top }
+    return null
+  }
+  const found = vertical()
+  if (found) return found
+  // Narrow by halving the range. A window whose height does not fall with
+  // its width (text) never fits, and goes back to its own size.
+  const room = Math.max(a.top, vh - a.bottom) - 2 * GAP
+  let low = NARROWEST
+  let high = element.offsetWidth
+  let best: number | null = null
+  for (let step = 0; step < 8 && low <= high; step++) {
+    const width = Math.floor((low + high) / 2)
+    element.style.width = `${width}px`
+    if (element.offsetHeight <= room) {
+      best = width
+      low = width + 1
+    } else {
+      high = width - 1
+    }
+  }
+  if (best !== null) {
+    element.style.width = `${best}px`
+    return vertical()
+  }
+  element.style.width = ""
+  const { w, left } = size()
+  if (a.right + GAP + w <= vw - GAP) return { x: a.right + GAP - left, y: 0 }
+  if (a.left - GAP - w >= GAP) return { x: a.left - GAP - w - left, y: 0 }
+  return null
+}
+
+const WindowContext = React.createContext<{
+  popup: React.RefObject<HTMLDivElement | null>
+  trigger: React.RefObject<HTMLElement | null>
+  setTrigger: (element: HTMLElement) => void
+} | null>(null)
 
 function Window({
   modal = false,
@@ -80,8 +148,19 @@ function Window({
   ...props
 }: WindowPrimitive.Root.Props) {
   const popupRef = React.useRef<HTMLDivElement | null>(null)
+  const triggerRef = React.useRef<HTMLElement | null>(null)
+  const context = React.useMemo(
+    () => ({
+      popup: popupRef,
+      trigger: triggerRef,
+      setTrigger: (element: HTMLElement) => {
+        triggerRef.current = element
+      },
+    }),
+    []
+  )
   return (
-    <WindowContext.Provider value={popupRef}>
+    <WindowContext.Provider value={context}>
       <WindowPrimitive.Root
         data-slot="window"
         modal={modal}
@@ -107,8 +186,18 @@ function Window({
   )
 }
 
-function WindowTrigger({ ...props }: WindowPrimitive.Trigger.Props) {
-  return <WindowPrimitive.Trigger data-slot="window-trigger" {...props} />
+function WindowTrigger({ onClick, ...props }: WindowPrimitive.Trigger.Props) {
+  const context = React.useContext(WindowContext)
+  return (
+    <WindowPrimitive.Trigger
+      data-slot="window-trigger"
+      onClick={(event) => {
+        context?.setTrigger(event.currentTarget)
+        onClick?.(event)
+      }}
+      {...props}
+    />
+  )
 }
 
 function WindowClose({ ...props }: WindowPrimitive.Close.Props) {
@@ -120,6 +209,11 @@ type WindowContentProps = Omit<WindowPrimitive.Popup.Props, "title" | "ref"> & {
   title: React.ReactNode
   /** Called with the window's element when it opens, and null when it closes. */
   onPopup?: (element: HTMLElement | null) => void
+  /**
+   * What opened the window. It opens beside it, never over it. A
+   * WindowTrigger sets this by itself.
+   */
+  opener?: HTMLElement | null
 }
 
 // The portal renders its children only while the window is open, so the
@@ -138,12 +232,15 @@ function WindowPopup({
   children,
   title,
   onPopup,
+  opener,
   ...props
 }: WindowContentProps) {
   const onPopupRef = React.useRef(onPopup)
-  const contextRef = React.useContext(WindowContext)
+  const context = React.useContext(WindowContext)
   const ownRef = React.useRef<HTMLDivElement | null>(null)
-  const ref = contextRef ?? ownRef
+  const ref = context?.popup ?? ownRef
+  const openerRef = React.useRef(opener)
+  const triggerRef = context?.trigger
   const offset = React.useRef({ x: 0, y: 0 })
   const drag = React.useRef<{
     pointer: number
@@ -157,16 +254,22 @@ function WindowPopup({
     maxY: number
   } | null>(null)
   const [maximized, setMaximized] = React.useState(false)
+  const fitWidth = React.useRef("")
 
   const place = (x: number, y: number) =>
     move(ref.current, offset.current, x, y)
 
-  // On top when it opens. A window the viewport shrank under is pulled back
-  // inside it.
+  // On top when it opens, beside what opened it. A window the viewport
+  // shrank under is pulled back inside it.
   React.useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
     move(element, offset.current, 0, 0)
+    const anchor = openerRef.current ?? triggerRef?.current
+    if (anchor?.isConnected && isWide()) {
+      const spot = besideAnchor(element, anchor)
+      if (spot) move(element, offset.current, spot.x, spot.y)
+    }
     raise(element)
     const notify = onPopupRef.current
     notify?.(element)
@@ -184,12 +287,19 @@ function WindowPopup({
       drop(element)
       notify?.(null)
     }
-  }, [ref])
+  }, [ref, triggerRef])
 
   const toggleMaximized = () => {
     const element = ref.current
     if (!element) return
     const before = element.getBoundingClientRect()
+    // A width set to fit beside the trigger steps aside while maximized.
+    if (!maximized) {
+      fitWidth.current = element.style.width
+      element.style.width = ""
+    } else {
+      element.style.width = fitWidth.current
+    }
     flushSync(() => setMaximized((value) => !value))
     // Content that sizes itself on the window's resize event (a 3D canvas)
     // measures again; a ResizeObserver sees the new size by itself.
@@ -429,6 +539,7 @@ function WindowProvider({
                 if (element) popups.current.set(item.id, element)
                 else popups.current.delete(item.id)
               }}
+              opener={item.opener}
               finalFocus={() =>
                 item.opener?.isConnected ? item.opener : false
               }
@@ -462,29 +573,55 @@ function useWindows() {
   return value
 }
 
-// Two viewers any site can register. An image fills the window's width, and
-// the whole window when maximized. A web page or a PDF shows in a frame at
-// 16:9, and fills the window when maximized.
+// Two viewers any site can register. Each opens no taller than about 70% of
+// the viewport, at its content's ratio, and fills the window when maximized.
+// The window's title bar and padding take about 4rem of that.
 
-function ImageViewer({ src, alt }: { src: string; alt: string }) {
+/** Wide enough for content of this ratio to stay within 70% of the viewport. */
+function widestAt(ratio: number) {
+  return `calc((70dvh - 4rem) * ${ratio})`
+}
+
+/**
+ * An image, at its ratio. Give `width` and `height` (its size in CSS pixels;
+ * the file may be 2x) so the window opens at the right size before the image
+ * loads.
+ */
+function ImageViewer({
+  src,
+  alt,
+  width,
+  height,
+}: {
+  src: string
+  alt: string
+  width?: number
+  height?: number
+}) {
+  const ratio = width && height ? width / height : undefined
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       data-slot="window-image"
       src={src}
       alt={alt}
-      className="w-full rounded-inner in-data-maximized:h-full in-data-maximized:object-contain"
+      width={width}
+      height={height}
+      style={ratio ? { maxWidth: widestAt(ratio) } : undefined}
+      className="mx-auto block h-auto w-full rounded-inner in-data-maximized:h-full in-data-maximized:max-w-none! in-data-maximized:object-contain"
     />
   )
 }
 
+/** A web page or a PDF, at 16:9. */
 function WebViewer({ src, title }: { src: string; title: string }) {
   return (
     <iframe
       data-slot="window-web"
       src={src}
       title={title}
-      className="aspect-video w-full rounded-inner bg-muted in-data-maximized:aspect-auto in-data-maximized:h-full"
+      style={{ maxWidth: widestAt(16 / 9) }}
+      className="mx-auto block aspect-video w-full rounded-inner bg-muted in-data-maximized:aspect-auto in-data-maximized:h-full in-data-maximized:max-w-none!"
     />
   )
 }

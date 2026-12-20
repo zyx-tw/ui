@@ -173,10 +173,7 @@ import {
 import {
   ImageViewer,
   WebViewer,
-  Window,
-  WindowContent,
   WindowProvider,
-  WindowTrigger,
   useWindows,
 } from "@/registry/zyx/components/ui/window";
 import { Skeleton } from "@/registry/zyx/components/ui/skeleton";
@@ -681,48 +678,49 @@ function CodeInputDemo() {
 }
 
 // An app mounts WindowProvider in its root layout with its viewers; the demo
-// mounts its own.
+// mounts its own. Both windows open together, overlap and come to the front.
 const WINDOW_VIEWERS = { image: ImageViewer, web: WebViewer };
 
-const AWARD_PHOTO = {
+const WINDOW_SHOT = {
   kind: "image",
-  title: "Award ceremony",
-  props: { src: "/avatar.jpg", alt: "Receiving the award on stage" },
+  title: "Glyph Chart",
+  props: {
+    src: "/window/glyph-chart.jpg",
+    alt: "The Glyph Chart page: a braille load chart, spending columns and disk meters",
+    width: 1200,
+    height: 750,
+  },
+};
+
+const WINDOW_PAGE = {
+  kind: "web",
+  title: "Button",
+  props: { src: "/button", title: "The Button page" },
 };
 
 function WindowDemo() {
   return (
     <WindowProvider viewers={WINDOW_VIEWERS}>
-      <div className="flex flex-col items-center gap-6">
-        <AwardLine />
-        <Window>
-          <WindowTrigger render={<Button variant="outline" />}>
-            Notes
-          </WindowTrigger>
-          <WindowContent title="Notes">
-            <p className="max-w-measure">
-              Solder, flux and a spare fan for the bench.
-            </p>
-          </WindowContent>
-        </Window>
-      </div>
+      <WindowLinks />
     </WindowProvider>
   );
 }
 
-function AwardLine() {
+function WindowLinks() {
   const windows = useWindows();
+  const link = (descriptor: typeof WINDOW_SHOT | typeof WINDOW_PAGE) => (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      className="terminal-link"
+      onClick={(event) => windows.open(descriptor, event.currentTarget)}
+    >
+      {descriptor.title}
+    </button>
+  );
   return (
-    <p>
-      Won{" "}
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        className="terminal-link"
-        onClick={(event) => windows.open(AWARD_PHOTO, event.currentTarget)}
-      >
-        1st place in computer repair
-      </button>
+    <p className="text-center">
+      Open {link(WINDOW_SHOT)} as a picture and {link(WINDOW_PAGE)} as a page.
     </p>
   );
 }
