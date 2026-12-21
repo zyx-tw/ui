@@ -147,7 +147,7 @@ export function CornerMenu({
         // taller than the capitals, so the first or last row gets 2px more
         // when it holds the current page, and the left side is 2px less for
         // the room "[" leaves inside its cell.
-        className="absolute top-full right-0 mt-3 w-max rounded-control border border-border bg-background/95 pt-1.5 pr-5 pb-1.25 pl-4.5 shadow-window backdrop-blur-md [&_li]:py-2 [&_ul]:flex-col [&_ul]:items-end [&_ul]:gap-0 [&_[data-slot=corner-bracket]]:static [&_[data-slot=corner-bracket].invisible]:hidden [&_li:first-child:has([data-slot=corner-bracket]:not(.invisible))]:pt-2.75 [&:not(:has([aria-label=Minimized]))_li:last-child:has([data-slot=corner-bracket]:not(.invisible))]:pb-2.5"
+        className="absolute top-full right-0 mt-3 w-max rounded-control border border-border bg-background/95 pt-1.5 pr-5 pb-1.25 pl-4.5 shadow-window backdrop-blur-md [&_[data-slot=corner-bracket]]:static [&_[data-slot=corner-bracket].invisible]:hidden [&_li]:py-2 [&_li:first-child:has([data-slot=corner-bracket]:not(.invisible))]:pt-2.75 [&_ul]:flex-col [&_ul]:items-end [&_ul]:gap-0 [&:not(:has([aria-label=Minimized]))_li:last-child:has([data-slot=corner-bracket]:not(.invisible))]:pb-2.5"
       >
         <FoldedContext.Provider value={true}>{children}</FoldedContext.Provider>
       </div>
