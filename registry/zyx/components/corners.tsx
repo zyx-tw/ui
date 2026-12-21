@@ -4,6 +4,7 @@ import {
   CornerScope,
   CornerTip,
   useColumnUnderCorners,
+  type CornerDock,
 } from "./corner-tip"
 import { ZyxMark } from "./zyx-mark"
 
@@ -186,6 +187,7 @@ export function TopCorners({
   trail,
   nav,
   foldNav = false,
+  dock,
   scrolls = false,
   className,
 }: {
@@ -198,6 +200,8 @@ export function TopCorners({
   nav?: React.ReactNode
   /** On a phone, fold the nav behind a MENU link so the trail has room. */
   foldNav?: boolean
+  /** Windows minimized into the folded MENU (`useWindowDock()`). */
+  dock?: CornerDock | null
   /** The page scrolls: a solid band behind the corners keeps them readable. */
   scrolls?: boolean
   /** On each corner, e.g. an entrance animation or a theme scope. */
@@ -254,7 +258,11 @@ export function TopCorners({
           {foldNav ? (
             <>
               <div className="flex max-sm:hidden">{nav}</div>
-              <CornerMenu linkClassName={cornerLink} className="sm:hidden">
+              <CornerMenu
+                linkClassName={cornerLink}
+                className="sm:hidden"
+                dock={dock}
+              >
                 {nav}
               </CornerMenu>
             </>
