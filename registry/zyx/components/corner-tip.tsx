@@ -190,6 +190,8 @@ export function CornerMenu({
                     setOpen(false)
                     dock?.close(item.id)
                   }}
+                  // 2px more on the left: "×" leaves less room in its cell
+                  // than "[", so a widest row here keeps the panel's room.
                   className={cn(linkClassName, "ml-0.5 shrink-0")}
                 >
                   <span aria-hidden="true">×</span>
