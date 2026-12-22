@@ -1,5 +1,55 @@
 # Changelog
 
+## [2.0.0](https://github.com/zyx-tw/ui/compare/v1.3.0...v2.0.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove agent-session, replaced by claude-code ([#99](https://github.com/zyx-tw/ui/issues/99))
+
+### Features
+
+* **claude-code:** a dark terminal window skin ([#108](https://github.com/zyx-tw/ui/issues/108)) ([4f233fc](https://github.com/zyx-tw/ui/commit/4f233fcbe48763e722adf3aea6279c586ea78425))
+* **claude-code:** a fixed-height window whose session scrolls ([#111](https://github.com/zyx-tw/ui/issues/111)) ([033ccf9](https://github.com/zyx-tw/ui/commit/033ccf96b27c786930e2f8cee4c3f7436d214503))
+* **claude-code:** Claude Code session block ([#92](https://github.com/zyx-tw/ui/issues/92)) ([5de9ab3](https://github.com/zyx-tw/ui/commit/5de9ab32830e9885553ac09cd73b6fe89af09095))
+* **corners:** frost the top band on a phone, as ui.winlab.tw does ([#122](https://github.com/zyx-tw/ui/issues/122)) ([5dd7395](https://github.com/zyx-tw/ui/commit/5dd7395004160ed5e45b971843b5cc5430c81dc2)), closes [#120](https://github.com/zyx-tw/ui/issues/120)
+* **film-colors:** the star's six sets of light and its grain, for www.zyx.tw ([#125](https://github.com/zyx-tw/ui/issues/125)) ([2ff8e6f](https://github.com/zyx-tw/ui/commit/2ff8e6fe8acfb542e3b85922ab085548fa142283))
+* **kit:** export ClaudeCode from v1.js ([#95](https://github.com/zyx-tw/ui/issues/95)) ([#96](https://github.com/zyx-tw/ui/issues/96)) ([463633e](https://github.com/zyx-tw/ui/commit/463633ebf9d5cfa4a51d2b2e70c251b81024487e))
+* **kit:** export EmptyState from v1.js ([#85](https://github.com/zyx-tw/ui/issues/85)) ([27f35a4](https://github.com/zyx-tw/ui/commit/27f35a4d44a4f7ac4aa8047be76bf1abbf712fc6))
+* **layout:** the zyx.tw frame standard: 20/32px gutter, uppercase tips, clear corners on wide screens ([#112](https://github.com/zyx-tw/ui/issues/112)) ([a388540](https://github.com/zyx-tw/ui/commit/a38854044268d536cb0df284d3b0b0c192b959c6)), closes [#109](https://github.com/zyx-tw/ui/issues/109)
+* let copy-button, empty-state, error-state and confirm-dialog take their own text ([#83](https://github.com/zyx-tw/ui/issues/83)) ([158e50a](https://github.com/zyx-tw/ui/commit/158e50a40ed1aec4058c46476291b2222cf8bcdc))
+* **screensaver:** in place mode, the element drifts and the corners fade ([#101](https://github.com/zyx-tw/ui/issues/101)) ([459228c](https://github.com/zyx-tw/ui/commit/459228c96960d1dad8a231809ff265f71a0a6e76))
+* **sonner, screensaver:** corner notifications and an idle screensaver ([#100](https://github.com/zyx-tw/ui/issues/100)) ([bddd43a](https://github.com/zyx-tw/ui/commit/bddd43a940ccd982a5277e7332adb7ee4ba6121f))
+* **window:** a small draggable window on a phone that minimizes into MENU ([#123](https://github.com/zyx-tw/ui/issues/123)) ([744cbf4](https://github.com/zyx-tw/ui/commit/744cbf422afb94be682b242b6bf69a8508bc5a21))
+* **window:** an Aqua skin, a softer XP blue, PDFs fit the width, an XP drag trail ([#102](https://github.com/zyx-tw/ui/issues/102)) ([b609259](https://github.com/zyx-tw/ui/commit/b6092598f0afa6d32fb29221d084355409d20eab))
+* **window:** an XP style skin ([#94](https://github.com/zyx-tw/ui/issues/94)) ([297da16](https://github.com/zyx-tw/ui/commit/297da16b0b52dcbf091f2945aa819698a50e45de)), closes [#93](https://github.com/zyx-tw/ui/issues/93)
+* **window:** draggable floating window with a viewer registry ([#88](https://github.com/zyx-tw/ui/issues/88)) ([0750c26](https://github.com/zyx-tw/ui/commit/0750c26187475b60139958decdd28437867fce64))
+* **window:** one link out at the right end of the title bar ([#105](https://github.com/zyx-tw/ui/issues/105)) ([8f6ad00](https://github.com/zyx-tw/ui/commit/8f6ad00070440b8a7b95826a74bd8e33c1a1f864)), closes [#93](https://github.com/zyx-tw/ui/issues/93)
+* **window:** visible plain edge on dark pages, flush XP content, footer controls ([#98](https://github.com/zyx-tw/ui/issues/98)) ([6a7d8bf](https://github.com/zyx-tw/ui/commit/6a7d8bfe31147aa11bc3c15298b7f06116d7bd15)), closes [#93](https://github.com/zyx-tw/ui/issues/93)
+
+
+### Bug fixes
+
+* **claude-code:** draw the dot as text on iOS Safari ([#119](https://github.com/zyx-tw/ui/issues/119)) ([2d6f483](https://github.com/zyx-tw/ui/commit/2d6f483be29d4cfd0d9b737a553380b8e558ccc3))
+* **composer:** one left and right line, and a 4px-inset media tile in the attachment chip ([#78](https://github.com/zyx-tw/ui/issues/78)) ([e55c8b5](https://github.com/zyx-tw/ui/commit/e55c8b5f248ce5f56c6b4df031c6547065db2914))
+* **confirm-dialog:** wrap a long title anywhere ([#81](https://github.com/zyx-tw/ui/issues/81)) ([b0ae692](https://github.com/zyx-tw/ui/commit/b0ae692bd2d94e2f41d44992bcf2fc6fa48a6936))
+* **corners:** fit the folded MENU panel with equal room on every side ([#121](https://github.com/zyx-tw/ui/issues/121)) ([65c2f81](https://github.com/zyx-tw/ui/commit/65c2f819d817b42c06372b621b58d5f51723f3b2))
+* **deps:** upgrade next to 16.5.3 ([#86](https://github.com/zyx-tw/ui/issues/86)) ([38a3f9c](https://github.com/zyx-tw/ui/commit/38a3f9c98a4397f1486f2296dd7af75c6a257785))
+* **layout:** theme-color is the page background ([#117](https://github.com/zyx-tw/ui/issues/117)) ([d476a93](https://github.com/zyx-tw/ui/commit/d476a93b1227bc7bae75c177e6586e79162b68b0))
+* **page-canvas:** route a forward line that skips columns through gaps ([#116](https://github.com/zyx-tw/ui/issues/116)) ([8d6bee4](https://github.com/zyx-tw/ui/commit/8d6bee4aba37ae720639026c279c6c8ea3d76f8e)), closes [#115](https://github.com/zyx-tw/ui/issues/115)
+* **page-canvas:** route lines back to a left column through gaps ([#114](https://github.com/zyx-tw/ui/issues/114)) ([e70e60b](https://github.com/zyx-tw/ui/commit/e70e60b4dfd81296b91c1d6b9bf19e3a7565e6b2))
+* **window:** open beside the trigger at the content's ratio, sharp two-viewer demo ([#91](https://github.com/zyx-tw/ui/issues/91)) ([989196c](https://github.com/zyx-tw/ui/commit/989196ccac8bfff79913373097211fe973404453))
+
+
+### Performance
+
+* **window:** the XP drag trail keeps 60 fps with 200 copies ([#104](https://github.com/zyx-tw/ui/issues/104)) ([fdd920d](https://github.com/zyx-tw/ui/commit/fdd920dbd2436d08d1f7b524f35b1ca9aa9971b7)), closes [#93](https://github.com/zyx-tw/ui/issues/93)
+
+
+### Chores
+
+* remove agent-session, replaced by claude-code ([#99](https://github.com/zyx-tw/ui/issues/99)) ([79c6886](https://github.com/zyx-tw/ui/commit/79c6886fc84c17b53c7dbbed5e9234d55d2fb177)), closes [#97](https://github.com/zyx-tw/ui/issues/97)
+
 ## [1.3.0](https://github.com/zyx-tw/ui/compare/v1.2.0...v1.3.0) (2026-12-19)
 
 
