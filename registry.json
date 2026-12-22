@@ -180,6 +180,7 @@
           "--gutter": "1.25rem",
           "--row": "1rem",
           "--lead": "1.5rem",
+          "--group": "3.5rem",
           "--block": "6rem",
           "--text-leading": "1.75rem"
         },
@@ -188,6 +189,7 @@
             "--gutter": "2rem",
             "--row": "1.25rem",
             "--lead": "2rem",
+            "--group": "4rem",
             "--block": "8rem",
             "--text-leading": "1.875rem"
           }
@@ -199,6 +201,11 @@
           "transition-property": "max-width",
           "transition-duration": "300ms",
           "transition-timing-function": "cubic-bezier(0.4, 0, 0.2, 1)"
+        },
+        "@utility corner-nav": {
+          "& li:last-child a[aria-current=\"page\"]": {
+            "margin-right": "1ch"
+          }
         },
         "@utility corner-top": {
           "top": "calc(var(--bezel) + var(--gutter))"
